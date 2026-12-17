@@ -56,7 +56,7 @@ On first use, the extension copies the existing SSH and remote debugger settings
 
 **Duplicate** copies a profile, including its credentials. Selecting a row only changes the editor. **Cancel** discards edits. Removing an active profile asks you to confirm its replacement. At least one profile must remain.
 
-**Export** lets you choose profiles, key paths, passwords (including key passphrases), and the contents of enabled SSH keys. All are checked by default. Use a separate passphrase of at least 12 characters to encrypt the JSON archive. To produce readable JSON, clear both the passwords and key contents options. Review key paths and hosts before sharing.
+**Export** lets you choose profiles, key paths, passwords (including key passphrases), and the contents of enabled SSH keys. All are checked by default. Enter a passphrase of at least 12 characters to encrypt the JSON archive. For plain text, leave both fields blank and confirm the warning. Anyone with the file can read the included credentials. Clear both the passwords and key contents options to export without credentials.
 
 **Import** adds copies with unique names and leaves the active target unchanged. Review the destinations before activating them. On **OK**, embedded keys are written to new, user-only files under %LOCALAPPDATA%\SuessLabs\VsLinuxDebugger\Keys. Removing a profile leaves the key file in place. For archives without embedded keys, check the local key paths before deploying.
 

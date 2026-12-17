@@ -45,8 +45,18 @@ namespace VsLinuxDebugger.Profiles
     {
       if (ExportOptions.Visibility == Visibility.Visible && Selected.Length == 0)
         MessageBox.Show(this, "Select at least one profile.");
-      else if (Protection.Visibility == Visibility.Visible && Confirmation.Visibility == Visibility.Visible &&
-        (string.IsNullOrWhiteSpace(Secret) || Secret.Length < 12 || Secret != Repeat.Password))
+      else if (ExportOptions.Visibility != Visibility.Visible || Protection.Visibility != Visibility.Visible)
+        DialogResult = true;
+      else if (Secret.Length == 0 && Repeat.Password.Length == 0)
+      {
+        var answer = MessageBox.Show(this,
+          "Are you sure you want to export profiles unencrypted?\n\n" +
+          "Anyone with access to the file can read the included passwords and private keys.",
+          Title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+        if (answer == MessageBoxResult.Yes)
+          DialogResult = true;
+      }
+      else if (string.IsNullOrWhiteSpace(Secret) || Secret.Length < 12 || Secret != Repeat.Password)
         MessageBox.Show(this, "Enter matching passphrases of at least 12 characters.");
       else
         DialogResult = true;
@@ -54,11 +64,11 @@ namespace VsLinuxDebugger.Profiles
 
     private void UpdateMode(object sender, RoutedEventArgs e)
     {
-      bool encrypt = IncludeKeys.IsChecked == true || IncludePasswords.IsChecked == true;
-      Protection.Visibility = encrypt ? Visibility.Visible : Visibility.Collapsed;
+      bool includeCredentials = IncludeKeys.IsChecked == true || IncludePasswords.IsChecked == true;
+      Protection.Visibility = includeCredentials ? Visibility.Visible : Visibility.Collapsed;
 
-      Notice.Text = encrypt
-        ? "The entire JSON archive will be encrypted. Use a new passphrase of at least 12 characters. You’ll need it to import."
+      Notice.Text = includeCredentials
+        ? "Encryption is optional. Enter a passphrase of at least 12 characters to encrypt the file, or leave both fields blank for plain text."
         : "This JSON file will be readable by anyone who has it.";
     }
   }

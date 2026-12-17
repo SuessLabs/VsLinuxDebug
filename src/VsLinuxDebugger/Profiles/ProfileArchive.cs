@@ -51,7 +51,7 @@ namespace VsLinuxDebugger.Profiles
       }
 
       var content = JsonSerializer.SerializeToUtf8Bytes(data, ProfileStore.Json);
-      if (!passwords && !keys)
+      if ((!passwords && !keys) || string.IsNullOrEmpty(password))
         return content;
 
       if (string.IsNullOrWhiteSpace(password) || password.Length < 12)
@@ -109,13 +109,6 @@ namespace VsLinuxDebugger.Profiles
         throw new InvalidDataException("Expected profiles with distinct IDs.");
       }
 
-      if (EncryptedProfiles == null && (
-        data.PrivateKeys != null ||
-        data.Profiles.Any(p => p.UserPass != null || p.UserPrivateKeyPassword != null)))
-      {
-        throw new InvalidDataException("Only encrypted archives may contain credentials.");
-      }
-
       foreach (var profile in data.Profiles)
         profile.Validate();
 
@@ -137,8 +130,22 @@ namespace VsLinuxDebugger.Profiles
       }
     }
 
-    // Version 1 fixes the KDF and cipher parameters. Authenticate the entire selection,
-    // including the destination hosts, whenever credentials are present.
+    /// <summary>
+    ///   Encrypts or decrypts a byte sequence using AES-GCM with a key derived from the provided passphrase.</summary>
+    /// <remarks>
+    ///   Uses PBKDF2 (SHA-256, 600,000 iterations) to derive a 256-bit key and AES-GCM with a 128-bit authentication tag.
+    ///
+    ///   Version 1 fixes the KDF and cipher parameters. Authenticate the entire selection,
+    ///   including the destination hosts, when the user chooses encryption.
+    /// </remarks>
+    /// <param name="input">Data to encrypt or decrypt.</param>
+    /// <param name="password">Passphrase used to derive the encryption key.</param>
+    /// <param name="encrypt"><see langword="true"/> to encrypt; <see langword="false"/> to decrypt and authenticate.</param>
+    /// <returns>The transformed data: ciphertext (with authentication tag) when encrypting, or plaintext when decrypting.</returns>
+    /// <exception cref="InvalidDataException">
+    ///   Thrown when the passphrase is missing, encryption parameters are invalid, or authentication fails because the
+    ///   passphrase is incorrect or the data is corrupted.
+    /// </exception>
     private byte[] Crypt(byte[] input, string password, bool encrypt)
     {
       if (Salt?.Length != 16 || Nonce?.Length != 12 || string.IsNullOrEmpty(password))

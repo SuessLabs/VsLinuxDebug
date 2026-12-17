@@ -62,6 +62,11 @@ try {
   $public = $export.Invoke($null, @($profiles, $false, $false, $false, ''))
   $text = [Text.Encoding]::UTF8.GetString($public)
   Assert-ProfileTest ($text.Contains('Default') -and $text -notmatch 'synthetic|test.key|privateKeys') 'redacted export'
+  $plain = $export.Invoke($null, @($profiles, $false, $true, $true, ''))
+  $text = [Text.Encoding]::UTF8.GetString($plain)
+  Assert-ProfileTest ($text.Contains($p.UserPass) -and $text.Contains($p.UserPrivateKeyPassword) -and !$text.Contains('encryptedProfiles')) 'plain text credentials'
+  $restored = $open.Invoke($parse.Invoke($null, (,$plain)), (,$null))
+  Assert-ProfileTest ($restored.Profiles[0].UserPass -eq $p.UserPass -and [Text.Encoding]::UTF8.GetString($restored.PrivateKeys[$p.Id]) -eq [IO.File]::ReadAllText($p.UserPrivateKeyPath)) 'plain text credential round trip'
   $bytes = $export.Invoke($null, @($profiles, $false, $true, $true, $password))
   Assert-ProfileTest ([Text.Encoding]::UTF8.GetString($bytes) -notmatch 'synthetic|Default|test.key') 'encrypted JSON'
   $data = $parse.Invoke($null, (,$bytes))
