@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
@@ -405,7 +405,10 @@ namespace VsLinuxDebugger.Core
       {
         var cleanedRelativeFilePath = file.Substring(startIndex);
         cleanedRelativeFilePath = cleanedRelativeFilePath.Replace("\\", "/").TrimStart('/');
-        localFileCache[cleanedRelativeFilePath] = new FileInfo(file);
+
+        // A previous Plink session can leave credentials in the generated launch file.
+        if (!string.Equals(cleanedRelativeFilePath, LaunchBuilder.AdapterFileName, StringComparison.OrdinalIgnoreCase))
+          localFileCache[cleanedRelativeFilePath] = new FileInfo(file);
       });
 
       return localFileCache;

@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using Microsoft.VisualStudio.Shell;
 using VsLinuxDebugger.Core;
 
@@ -10,22 +10,26 @@ namespace Xeno.VsLinuxDebug.OptionsPages
     private const string RemoteDebugger = "Remote Debugger";
 
     [Category(Experimental)]
+    [Browsable(false)]
     [DisplayName("Debug Display GUI")]
     [Description(
       "Display application on remote machine. This is helpful for debugging " +
       "GUI applications on remote devices.")]
     public bool RemoteDebugDisplayGui { get; set; } = false;
 
+    [Browsable(false)]
     [Category(RemoteDebugger)]
     [DisplayName("Upload to folder")]
     [Description("Folder for to transfer files to. For HOME folder, use './VSLinuxDbg' and not '~/VSLinuxDbg'")]
     public string RemoteDeployBasePath { get; set; } = $"./VSLinuxDbg"; // "LinuxDbg"
 
+    [Browsable(false)]
     [Category(RemoteDebugger)]
     [DisplayName(".NET executable")]
     [Description("Path of the .NET executable on remote machine. (Samples: `dotnet`, `~/.dotnet/dotnet`)")]
     public string RemoteDotNetPath { get; set; } = Constants.DefaultDotNetPath;
 
+    [Browsable(false)]
     [Category(RemoteDebugger)]
     [DisplayName("Visual Studio Debugger Path")]
     [Description(

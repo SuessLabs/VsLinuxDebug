@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.VisualStudio;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
@@ -19,6 +19,11 @@ namespace VsLinuxDebugger
     private static OutputWindowType _outputType = OutputWindowType.Debug;
     private static IServiceProvider _provider;
 
+    /// <summary>
+    /// Automatically switch Visual Studio Output Window to 'Linux Debugger'.
+    /// </summary>
+    public static bool AutoSwitchToLinuxDbgOutput { get; set; }
+
     private static string FormattedTime
     {
       get
@@ -32,10 +37,12 @@ namespace VsLinuxDebugger
       }
     }
 
-    /// <summary>
-    /// Automatically switch Visual Studio Output Window to 'Linux Debugger'.
-    /// </summary>
-    public static bool AutoSwitchToLinuxDbgOutput { get; set; }
+    public static void Debug(string message)
+    {
+#if DEBUG
+      Output($"DEBUG: {message}");
+#endif
+    }
 
     public static void Init(
       IServiceProvider provider,
@@ -45,15 +52,9 @@ namespace VsLinuxDebugger
     {
       _provider = provider;
       _outputType = outputType;
+
       AutoSwitchToLinuxDbgOutput = autoSwitchToLinuxDbgOutput;
       _name = name;
-    }
-
-    public static void Debug(string message)
-    {
-#if DEBUG
-      Output($"DEBUG: {message}");
-#endif
     }
 
     public static void Output(string message)
@@ -77,6 +78,13 @@ namespace VsLinuxDebugger
       {
         Console.Write($"Failed to Output: '{msg}'");
       }
+    }
+
+    internal static void Show()
+    {
+      ThreadHelper.ThrowIfNotOnUIThread();
+      if (HasOutputWindow())
+        _outputPane.Activate();
     }
 
     private static bool HasOutputWindow()

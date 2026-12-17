@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Text.Json;
 using EnvDTE;
@@ -134,7 +134,6 @@ namespace VsLinuxDebugger.Core
       ////}
       ////else
       ////{
-
       string plinkPath = string.Empty;
 
       if (_opts.UseSSHExeEnabled)
@@ -155,39 +154,15 @@ namespace VsLinuxDebugger.Core
         }
       }
 
-      // Adapter Arguments:
-      // NOTE:
-      //  1. SSH Private Key ("-i PPK") fails with PLINK. Must use manual password until this is resolved.
-      //  2. Strict Host Key Checking is disabled by default; this doesn't need set.
-      //
-      // REF: https://linuxhint.com/ssh-stricthostkeychecking/
-      //      $"-i \"{_opts.UserPrivateKeyPath}\" -o \"StrictHostKeyChecking no\" {RemoteUserName}@{RemoteHostIp} {_opts.RemoteVsDbgPath} --interpreter=vscode {vsdbgLogPath}")
-      //
-      //// var strictKeyChecking = " -o \"StrictHostKeyChecking no\"";
-      ////
-      ////var sshPassword = !_opts.UserPrivateKeyEnabled
-      ////  ? $"-pw {RemoteUserPass}"
-      ////  : $"-i \"{_opts.UserPrivateKeyPath}{strictKeyChecking}\"";
-      string sshPassword = "";
-
-      if(_opts.UseSSHExeEnabled)
-      {
-        sshPassword = ""; //nothing to do, we assume that c:\users\[user]\.ssh\id_rsa exists
-      }
-      else
-      {
-        sshPassword = $"-pw {RemoteUserPass}";
-      }
-
-      // TODO: Figure out why "-i <keyfile>" isn't working.
-      if (string.IsNullOrEmpty(RemoteUserPass))
-        Logger.Output("You must provide a User Password to debug.");
+      var sshPassword = _opts.UseSSHExeEnabled
+        ? (_opts.UserPrivateKeyEnabled ? $"-i \"{_opts.UserPrivateKeyPath}\"" : "")
+        : $"-pw \"{RemoteUserPass.Replace("\"", "\\\"")}\"";
 
       string adapter = plinkPath;
-      string adapterArgs = "";
+      string adapterArgs;
       string displayAdapter = "";
 
-      if(_opts.RemoteDebugDisplayGui)
+      if (_opts.RemoteDebugDisplayGui)
       {
         displayAdapter = !string.IsNullOrWhiteSpace(_opts.RemoteDebugDisplayNumber) ?
           $"DISPLAY={_opts.RemoteDebugDisplayNumber}" :
@@ -196,12 +171,12 @@ namespace VsLinuxDebugger.Core
 
       if (_opts.UseSSHExeEnabled)
       {
-        adapterArgs = $"{sshPassword} {sshEndpoint} -T {displayAdapter} {_opts.RemoteVsDbgFullPath} {vsdbgLogPath}";
+        adapterArgs = $"{sshPassword} -p {RemoteHostPort} -T {sshEndpoint} {displayAdapter} {_opts.RemoteVsDbgFullPath} {vsdbgLogPath}";
         //// adapterArgs = $"-ssh {sshPassword} {sshEndpoint} -batch -T {RemoteVsDbgFullPath} --interpreter=vscode {vsdbgLogPath}";
       }
       else
       {
-        adapterArgs= $"-ssh {sshPassword} {sshEndpoint} -T {displayAdapter} {_opts.RemoteVsDbgFullPath} {vsdbgLogPath}";
+        adapterArgs = $"-ssh {sshPassword} -P {RemoteHostPort} -T {sshEndpoint} {displayAdapter} {_opts.RemoteVsDbgFullPath} {vsdbgLogPath}";
       }
 
       return (adapter, adapterArgs);

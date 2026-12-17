@@ -7,8 +7,8 @@ namespace Xeno.VsLinuxDebug.OptionsPages
   // Emit the VS 2026 registration while compiling against the VS 2022 SDK.
   internal sealed class UnifiedSettingsAttribute : RegistrationAttribute
   {
-    private const string Page = @"ToolsOptionsPages\Linux Debugger\General";
     private const string Manifest = @"SettingsManifests\{" + VsLinuxDebugger.DebuggerPackage.PackageGuidString + "}";
+    private const string Page = @"ToolsOptionsPages\Linux Debugger\General";
 
     public override void Register(RegistrationContext context)
     {

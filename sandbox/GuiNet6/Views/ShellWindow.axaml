@@ -2,15 +2,18 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:core="clr-namespace:GuiNet6;assembly=GuiNet6"
+        xmlns:core="using:GuiNet6"
         xmlns:local="using:GuiNet6.Views"
         xmlns:prism="http://prismlibrary.com/"
         prism:ViewModelLocator.AutoWireViewModel="True"
-        mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="350"
+        mc:Ignorable="d"
+        d:DesignWidth="600"
+        d:DesignHeight="350"
         x:Class="GuiNet6.Views.ShellWindow"
         Background="Transparent"
         Icon="/Assets/avalonia-logo.ico"
-        Width="600" Height="300"
+        Width="600"
+        Height="300"
         TransparencyLevelHint="AcrylicBlur"
         Title="{Binding Title}">
 
@@ -25,18 +28,20 @@
     </ExperimentalAcrylicBorder>
 
     <Grid ColumnDefinitions="200,*" RowDefinitions="*,100">
-      <!-- Sidebar -->
-      <Panel Grid.Row="0" Grid.Column="0" Background="LightGray">
+      <!--  Sidebar  -->
+      <Panel Grid.Row="0"
+             Grid.Column="0"
+             Background="LightGray">
         <!--<ContentControl prism:RegionManager.RegionName="{x:Static core:RegionNames.SidebarRegion}" />-->
         <local:SidebarView />
       </Panel>
 
-      <!-- Main Content -->
+      <!--  Main Content  -->
       <ContentControl Grid.Row="0"
                       Grid.Column="1"
                       prism:RegionManager.RegionName="{x:Static core:RegionNames.ContentRegion}" />
 
-      <!-- Footer -->
+      <!--  Footer  -->
       <ContentControl Grid.Column="0"
                       Grid.ColumnSpan="2"
                       Grid.Row="1"

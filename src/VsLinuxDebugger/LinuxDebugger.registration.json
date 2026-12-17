@@ -5,120 +5,19 @@
     },
     "linuxDebugger.general": {
       "title": "General",
-      "legacyOptionPageId": "59676dfe-8ce4-34cb-a9b3-aa8c9db54180"
-    }
-  },
-  "properties": {
-    "linuxDebugger.general.hostIp": {
-      "type": "string",
-      "title": "SSH host",
-      "default": "127.0.0.1",
-      "migration": {
-        "pass": {
-          "mode": "full",
-          "input": {
-            "store": "SettingsManager",
-            "path": "Xeno.VsLinuxDebug.OptionsPages.OptionsPage.HostIp"
-          }
-        }
-      }
-    },
-    "linuxDebugger.general.hostPort": {
-      "type": "integer",
-      "title": "SSH port",
-      "default": 22,
-      "minimum": 1,
-      "maximum": 65535,
-      "migration": {
-        "pass": {
-          "mode": "full",
-          "input": {
-            "store": "SettingsManager",
-            "path": "Xeno.VsLinuxDebug.OptionsPages.OptionsPage.HostPort"
-          }
-        }
-      }
-    },
-    "linuxDebugger.general.userName": {
-      "type": "string",
-      "title": "SSH user name",
-      "default": "pi",
+      "legacyOptionPageId": "59676dfe-8ce4-34cb-a9b3-aa8c9db54180",
       "commands": [
         {
           "vsct": {
-            "text": "Edit SSH passwords…",
+            "text": "Manage Profiles...",
             "set": "da478db6-b5f9-4b11-ab42-4e08c5d1db07",
             "id": 4103
           }
         }
-      ],
-      "migration": {
-        "pass": {
-          "mode": "full",
-          "input": {
-            "store": "SettingsManager",
-            "path": "Xeno.VsLinuxDebug.OptionsPages.OptionsPage.UserName"
-          }
-        }
-      }
-    },
-    "linuxDebugger.general.userGroupName": {
-      "type": "string",
-      "title": "Remote group name",
-      "default": "",
-      "migration": {
-        "pass": {
-          "mode": "full",
-          "input": {
-            "store": "SettingsManager",
-            "path": "Xeno.VsLinuxDebug.OptionsPages.OptionsPage.UserGroupName"
-          }
-        }
-      }
-    },
-    "linuxDebugger.general.useSSHExeEnabled": {
-      "type": "boolean",
-      "title": "Use ssh.exe instead of Plink",
-      "default": true,
-      "migration": {
-        "pass": {
-          "mode": "full",
-          "input": {
-            "store": "SettingsManager",
-            "path": "Xeno.VsLinuxDebug.OptionsPages.OptionsPage.UseSSHExeEnabled"
-          }
-        }
-      }
-    },
-    "linuxDebugger.general.userPrivateKeyEnabled": {
-      "type": "boolean",
-      "title": "Use an SSH private key",
-      "default": false,
-      "migration": {
-        "pass": {
-          "mode": "full",
-          "input": {
-            "store": "SettingsManager",
-            "path": "Xeno.VsLinuxDebug.OptionsPages.OptionsPage.UserPrivateKeyEnabled"
-          }
-        }
-      }
-    },
-    "linuxDebugger.general.userPrivateKeyPath": {
-      "type": "string",
-      "title": "SSH private key file",
-      "default": "",
-      "description": "Leave blank to use .ssh\\id_rsa in your Windows user profile.",
-      "migration": {
-        "pass": {
-          "mode": "full",
-          "input": {
-            "store": "SettingsManager",
-            "path": "Xeno.VsLinuxDebug.OptionsPages.OptionsPage.UserPrivateKeyPath"
-          }
-        }
-      }
-    },
+      ]
+    }
+  },
+  "properties": {
     "linuxDebugger.general.pLinkPath": {
       "type": "string",
       "title": "Local Plink executable",
@@ -130,77 +29,6 @@
           "input": {
             "store": "SettingsManager",
             "path": "Xeno.VsLinuxDebug.OptionsPages.OptionsPage.PLinkPath"
-          }
-        }
-      }
-    },
-    "linuxDebugger.general.remoteDeployBasePath": {
-      "type": "string",
-      "title": "Upload folder",
-      "default": "./VSLinuxDbg",
-      "description": "Use a relative path such as ./VSLinuxDbg for a folder under your remote home directory.",
-      "migration": {
-        "pass": {
-          "mode": "full",
-          "input": {
-            "store": "SettingsManager",
-            "path": "Xeno.VsLinuxDebug.OptionsPages.OptionsPage.RemoteDeployBasePath"
-          }
-        }
-      }
-    },
-    "linuxDebugger.general.remoteDotNetPath": {
-      "type": "string",
-      "title": "Remote .NET executable",
-      "default": "dotnet",
-      "migration": {
-        "pass": {
-          "mode": "full",
-          "input": {
-            "store": "SettingsManager",
-            "path": "Xeno.VsLinuxDebug.OptionsPages.OptionsPage.RemoteDotNetPath"
-          }
-        }
-      }
-    },
-    "linuxDebugger.general.remoteVsDbgRootPath": {
-      "type": "string",
-      "title": "Remote Visual Studio debugger folder",
-      "default": "~/.vs-debugger",
-      "migration": {
-        "pass": {
-          "mode": "full",
-          "input": {
-            "store": "SettingsManager",
-            "path": "Xeno.VsLinuxDebug.OptionsPages.OptionsPage.RemoteVsDbgRootPath"
-          }
-        }
-      }
-    },
-    "linuxDebugger.general.remoteDebugDisplayGui": {
-      "type": "boolean",
-      "title": "Display the application on the remote machine (experimental)",
-      "default": false,
-      "migration": {
-        "pass": {
-          "mode": "full",
-          "input": {
-            "store": "SettingsManager",
-            "path": "Xeno.VsLinuxDebug.OptionsPages.OptionsPage.RemoteDebugDisplayGui"
-          }
-        }
-      }
-    },
-    "linuxDebugger.general.remoteDebugDisplayNumber": {
-      "type": "string",
-      "title": "Remote X11 display",
-      "default": ":0",
-      "migration": {
-        "pass": {
-          "mode": "full",
-          "input": {
-            "store": "SettingsManager",
-            "path": "Xeno.VsLinuxDebug.OptionsPages.OptionsPage.RemoteDebugDisplayNumber"
           }
         }
       }
