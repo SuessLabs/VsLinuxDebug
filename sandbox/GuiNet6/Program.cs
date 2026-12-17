@@ -15,11 +15,7 @@ internal class Program
       EnableMultiTouch = true,
       UseDBusMenu = false,
     })
-    .With(new Win32PlatformOptions
-    {
-      EnableMultitouch = true,
-      AllowEglInitialization = true,
-    })
+    .With(new Win32PlatformOptions())
     .UseSkia()
     .UseReactiveUI()
     .LogToTrace();
