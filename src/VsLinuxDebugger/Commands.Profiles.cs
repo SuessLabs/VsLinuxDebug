@@ -13,14 +13,22 @@ namespace VsLinuxDebugger
     private ProfileStore Store => _store ??= new ProfileStore(
       () => RemoteProfile.Migrate(((DebuggerPackage)_package).VsixOptions));
 
+    private SolutionProfile CurrentSolution => ((DebuggerPackage)_package).CurrentSolution;
+
+    private bool ShowManager(SolutionProfile solution, bool deploying)
+    {
+      ThreadHelper.ThrowIfNotOnUIThread();
+      var dialog = new ProfileManager(Store, solution, deploying) { Owner = Application.Current.MainWindow };
+      return dialog.ShowDialog() == true;
+    }
+
     internal void ManageProfiles()
     {
       ThreadHelper.ThrowIfNotOnUIThread();
       try
       {
-        var dialog = new ProfileManager(Store);
-        dialog.Owner = Application.Current.MainWindow;
-        dialog.ShowDialog();
+        Store.Refresh();
+        ShowManager(CurrentSolution, false);
       }
       catch (Exception ex)
       {
@@ -61,6 +69,13 @@ namespace VsLinuxDebugger
         try
         {
           var store = command._owner.Store;
+          var solution = command._owner.CurrentSolution;
+          if (solution != null)
+          {
+            solution.Id = store.Current.Profiles[command.Index].Id;
+            return;
+          }
+
           var next = store.Current.Copy();
           next.ActiveProfileId = next.Profiles[command.Index].Id;
           store.Commit(next);
@@ -80,10 +95,14 @@ namespace VsLinuxDebugger
         ThreadHelper.ThrowIfNotOnUIThread();
         try
         {
-          var set = _owner.Store.Current;
+          var store = _owner.Store;
+          if (Index == 0)
+            store.Refresh();
+
+          var set = store.Current;
           var profile = set.Profiles[Index];
           Text = profile.Name.Replace("&", "&&");
-          Checked = set.ActiveProfileId == profile.Id;
+          Checked = (_owner.CurrentSolution?.Id ?? set.ActiveProfileId) == profile.Id;
           Enabled = Visible = true;
         }
         catch (Exception)

@@ -92,7 +92,7 @@ try {
   $current = $store.GetProperty('Current', $instance).GetValue($reload)
   Assert-ProfileTest ($current.ActiveProfileId -eq $p.Id -and $current.Profiles[0].UserPass -eq $p.UserPass) 'one-time initialization and protected reload'
   $manager = $a.GetType('VsLinuxDebugger.Profiles.ProfileManager')
-  $window = $manager.GetConstructors($instance)[0].Invoke(@($reload))
+  $window = $manager.GetConstructors($instance)[0].Invoke(@($reload, $null, $false))
   $manager.GetMethod('Duplicate', $instance).Invoke($window, @($null, $null))
   $draft = $manager.GetField('_draft', $instance).GetValue($window)
   Assert-ProfileTest ($draft.Profiles[1].Name -eq 'Default (2)' -and $draft.ActiveProfileId -eq $p.Id) 'WPF duplicate and active profile isolation'
@@ -113,6 +113,48 @@ try {
   catch { $rejected = $_.Exception.ToString().Contains('another Visual Studio instance') }
   Assert-ProfileTest $rejected 'stale instance protection'
   $window.Close()
+
+  $solution = $a.GetType('VsLinuxDebugger.Profiles.SolutionProfile')
+  $resolve = $solution.GetMethod('Resolve', $instance)
+  $load = $solution.GetMethod('Load', $instance)
+  $save = $solution.GetMethod('Save', $instance)
+  $commit = $solution.GetMethod('Commit', $instance)
+  $first = [Activator]::CreateInstance($solution)
+  $second = [Activator]::CreateInstance($solution)
+  $globalId = $set.ActiveProfileId
+  Assert-ProfileTest ($resolve.Invoke($first, @($set)).Id -eq $globalId) 'new solution uses global choice'
+  $choice = $set.GetType().GetMethod('Copy', $instance).Invoke($set, $null)
+  $choice.ActiveProfileId = $p.Id
+  $commit.Invoke($first, @($persisted, $choice))
+  $set = $store.GetProperty('Current', $instance).GetValue($persisted)
+  Assert-ProfileTest ($set.ActiveProfileId -eq $globalId -and $resolve.Invoke($first, @($set)).Id -eq $p.Id) 'solution selection preserves global choice'
+  $stream = [IO.MemoryStream]::new()
+  $save.Invoke($first, @($stream))
+  Assert-ProfileTest ($stream.Length -eq 16 -and [Guid]::new($stream.ToArray()) -eq $p.Id) 'solution stream contains only the GUID'
+  $stream.Position = 0
+  $reopened = [Activator]::CreateInstance($solution)
+  $load.Invoke($reopened, @($stream))
+  $set.Profiles[0].Name = 'Renamed'
+  Assert-ProfileTest ($resolve.Invoke($reopened, @($set)).Name -eq 'Renamed' -and $resolve.Invoke($second, @($set)).Id -eq $globalId) 'solution isolation and rename after reopening'
+  $changed = $set.GetType().GetMethod('Copy', $instance).Invoke($set, $null)
+  $changed.Profiles.RemoveAt(0)
+  $store.GetMethod('Commit', $instance).Invoke($persisted, @($changed))
+  $store.GetMethod('Refresh', $instance).Invoke($reload, $null)
+  $set = $store.GetProperty('Current', $instance).GetValue($reload)
+  Assert-ProfileTest ($null -eq $resolve.Invoke($reopened, @($set))) 'external deletion never falls back to the global target'
+  $prompt = $manager.GetConstructors($instance)[0].Invoke(@($reload, $reopened, $true))
+  $draft = $manager.GetField('_draft', $instance).GetValue($prompt)
+  $rejected = $false
+  try { $draft.GetType().GetMethod('Validate', $instance).Invoke($draft, $null) }
+  catch { $rejected = $_.Exception.ToString().Contains('Set an active profile') }
+  Assert-ProfileTest ($rejected -and $prompt.FindName('SelectionNotice').Visibility -eq 'Visible') 'missing profile prompt requires explicit activation'
+  $manager.GetMethod('SetActive', $instance).Invoke($prompt, @($null, $null))
+  $prompt.Close()
+  Assert-ProfileTest ($null -eq $resolve.Invoke($reopened, @($set))) 'cancel leaves missing target unresolved'
+  $commit.Invoke($reopened, @($reload, $draft))
+  Assert-ProfileTest ($resolve.Invoke($reopened, @($set)).Id -eq $globalId) 'confirmed replacement resolves the target'
+  $stream.Dispose()
+
   $dialog = $a.GetType('VsLinuxDebugger.Profiles.ArchiveDialog').GetConstructors($instance)[0].Invoke((,$profiles))
   Assert-ProfileTest ($dialog.FindName('IncludeKeys').IsChecked -and $dialog.FindName('IncludePasswords').IsChecked) 'export dialog defaults'
   $dialog.Close()

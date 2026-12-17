@@ -14,18 +14,33 @@ namespace VsLinuxDebugger.Profiles
     private readonly ProfileSet _draft;
     private readonly Dictionary<string, byte[]> _pendingKeys = new Dictionary<string, byte[]>();
     private readonly ProfileStore _store;
+    private readonly SolutionProfile _solution;
 
     private bool _isBusy;
     private RemoteProfile _editing;
 
-    internal ProfileManager(ProfileStore store)
+    internal ProfileManager(ProfileStore store, SolutionProfile solution, bool deploying)
     {
       InitializeComponent();
 
       _store = store;
+      _solution = solution;
       _draft = store.Current.Copy();
 
-      ShowProfiles(_draft.Active);
+      if (solution != null)
+      {
+        Title += " — Current solution";
+        _draft.ActiveProfileId = solution.Id ?? _draft.ActiveProfileId;
+
+        if (solution.Resolve(_draft) == null)
+        {
+          SelectionNotice.Visibility = Visibility.Visible;
+          SelectionNotice.Text = "The profile saved for this solution is unavailable. Select a profile and click Set as Active Profile."
+            + (deploying ? " Click OK to continue deployment or Cancel to stop." : "");
+        }
+      }
+
+      ShowProfiles(_draft.Profiles.FirstOrDefault(p => p.Id == _draft.ActiveProfileId) ?? _draft.Profiles.First());
       Closing += (s, e) => e.Cancel = _isBusy;
     }
 
@@ -208,7 +223,8 @@ namespace VsLinuxDebugger.Profiles
 
       ActivateButton.IsEnabled = _editing.Id != _draft.ActiveProfileId;
       RemoveButton.IsEnabled = _draft.Profiles.Count > 1;
-      ActiveLabel.Text = "Active   " + _draft.Active.Name;
+      var active = _draft.Profiles.FirstOrDefault(p => p.Id == _draft.ActiveProfileId);
+      ActiveLabel.Text = active == null ? "No active profile" : "Active   " + active.Name;
     }
 
     /// <summary>Remove profile.</summary>
@@ -220,7 +236,13 @@ namespace VsLinuxDebugger.Profiles
         return;
 
       var next = _draft.Profiles.First(p => p != _editing);
-      var active = _draft.Active == _editing;
+      var active = _draft.ActiveProfileId == _editing.Id;
+      if (active && _solution != null)
+      {
+        MessageBox.Show(this, "Set another profile as active for this solution before removing this one.");
+        return;
+      }
+
       var message = $"Remove “{_editing.Name}”?" + (active ? $" “{next.Name}” will become active." : "");
       if (MessageBox.Show(this, message, Title, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
         return;
@@ -229,7 +251,7 @@ namespace VsLinuxDebugger.Profiles
       if (active)
         _draft.ActiveProfileId = next.Id;
 
-      ShowProfiles(_draft.Active);
+      ShowProfiles(_draft.Profiles.FirstOrDefault(p => p.Id == _draft.ActiveProfileId) ?? next);
     }
 
     /// <summary>Rename profile.</summary>
@@ -261,7 +283,11 @@ namespace VsLinuxDebugger.Profiles
           created.Add(key.Key);
         }
 
-        _store.Commit(_draft);
+        if (_solution == null)
+          _store.Commit(_draft);
+        else
+          _solution.Commit(_store, _draft);
+
         DialogResult = true;
       }
       catch (Exception ex)
@@ -311,6 +337,7 @@ namespace VsLinuxDebugger.Profiles
     private void SetActive(object sender, RoutedEventArgs e)
     {
       _draft.ActiveProfileId = _editing.Id;
+      SelectionNotice.Visibility = Visibility.Collapsed;
       RefreshLabels();
     }
 
