@@ -56,8 +56,22 @@ namespace VsLinuxDebugger
       UserOptions options;
       try
       {
-        var active = Store.Current.Active;
+        Store.Refresh();
+        var solution = CurrentSolution;
+        var active = solution == null ? Store.Current.Active : solution.Resolve(Store.Current);
+        if (active == null)
+        {
+          if (!ShowManager(solution, true) || solution != CurrentSolution)
+            return false;
+
+          active = solution.Resolve(Store.Current);
+          if (active == null)
+            return false;
+        }
+
         options = active.ForDeployment(((DebuggerPackage)_package).VsixOptions);
+        if (solution != null)
+          solution.Id = active.Id;
         Logger.Output($"Active profile: {active.Name} ({active.HostIp}:{active.HostPort})");
       }
       catch (Exception ex)

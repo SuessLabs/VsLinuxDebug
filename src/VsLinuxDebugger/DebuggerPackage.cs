@@ -1,7 +1,10 @@
 using System;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Microsoft.VisualStudio.Shell;
+using Microsoft.VisualStudio.Shell.Events;
+using VsLinuxDebugger.Profiles;
 using Xeno.VsLinuxDebug.OptionsPages;
 using Task = System.Threading.Tasks.Task;
 
@@ -33,6 +36,41 @@ namespace VsLinuxDebugger
   {
     /// <summary>Package GUID string.</summary>
     public const string PackageGuidString = "19f87f23-7a2c-4279-ac7c-c9267776bbf9";
+    private const string ProfileKey = "VsLinuxDebugger.ActiveProfile";
+    private SolutionProfile _selection = new SolutionProfile();
+
+    public DebuggerPackage()
+    {
+      AddOptionKey(ProfileKey);
+    }
+
+    internal SolutionProfile CurrentSolution => KnownUIContexts.SolutionExistsContext.IsActive ? _selection : null;
+
+    protected override void OnLoadOptions(string key, Stream stream)
+    {
+      if (key == ProfileKey)
+        _selection.Load(stream);
+      else
+        base.OnLoadOptions(key, stream);
+    }
+
+    protected override void OnSaveOptions(string key, Stream stream)
+    {
+      if (key == ProfileKey)
+        _selection.Save(stream);
+      else
+        base.OnSaveOptions(key, stream);
+    }
+
+    private void ResetSelection(object sender, EventArgs e) => _selection = new SolutionProfile();
+
+    protected override void Dispose(bool disposing)
+    {
+      if (disposing)
+        SolutionEvents.OnAfterCloseSolution -= ResetSelection;
+
+      base.Dispose(disposing);
+    }
 
     public OptionsPage VsixOptions => (OptionsPage)GetDialogPage(typeof(OptionsPage));
 
@@ -48,6 +86,7 @@ namespace VsLinuxDebugger
       // When initialized asynchronously, the current thread may be a background thread at this point.
       // Do any initialization that requires the UI thread after switching to the UI thread.
       await this.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
+      SolutionEvents.OnAfterCloseSolution += ResetSelection;
       await Commands.InitializeAsync(this);
       VsixOptions.OpenProfiles = Commands.Instance.ManageProfiles;
 

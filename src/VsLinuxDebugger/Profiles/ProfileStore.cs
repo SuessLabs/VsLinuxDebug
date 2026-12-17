@@ -80,12 +80,22 @@ namespace VsLinuxDebugger.Profiles
         return;
       }
 
-      _revision = File.ReadAllBytes(_path);
-      var bytes = ProtectedData.Unprotect(_revision, null, DataProtectionScope.CurrentUser);
-      Current = JsonSerializer.Deserialize<ProfileSet>(bytes, Json);
+      Refresh();
+    }
 
-      if (Current?.Profiles == null || Current.Active == null)
+    internal void Refresh()
+    {
+      var revision = File.ReadAllBytes(_path);
+      if (_revision != null && _revision.SequenceEqual(revision))
+        return;
+
+      var bytes = ProtectedData.Unprotect(revision, null, DataProtectionScope.CurrentUser);
+      var current = JsonSerializer.Deserialize<ProfileSet>(bytes, Json);
+      if (current?.Profiles == null || current.Active == null)
         throw new InvalidDataException("The saved profile list has no active profile.");
+
+      Current = current;
+      _revision = revision;
     }
 
     internal ProfileSet Current { get; private set; }
