@@ -26,6 +26,7 @@ namespace VsLinuxDebugger
   [Guid(DebuggerPackage.PackageGuidString)]
   [ProvideMenuResource("Menus.ctmenu", 1)]
   [ProvideOptionPage(typeof(OptionsPage), "Linux Debugger", "General", 0, 0, true)]
+  [UnifiedSettings]
   public sealed partial class DebuggerPackage : AsyncPackage
   {
     /// <summary>Package GUID string.</summary>

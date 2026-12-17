@@ -2,7 +2,7 @@
 
 <image align="right" width="200" height="200" src="https://github.com/SuessLabs/VsLinuxDebug/blob/master/docs/TuxDebug.png" />
 
-Remotely deploy and debug your .NET C# apps via SSH to Linux using Visual Studio 2022.
+Remotely deploy and debug your .NET C# apps via SSH to Linux using Visual Studio 2022 or 2026.
 
 Get it on the [VS MarketPlace](https://marketplace.visualstudio.com/items?itemName=SuessLabs.VSLinuxDebugger)!
 
@@ -45,9 +45,11 @@ sudo apt install curl
 
 **Windows**:
 
-1. Open Visual Studio (VS) > Tools > Options > **Linux Debugger**
-2. **Input:** Remote Host IP address
-3. **Input:** Remote's User Name and Password
+1. Open **Tools > Options > Linux Debugger > General** or **Extensions > Linux Debugger > Settings**.
+2. Enter the SSH host, port and user name.
+3. Configure your SSH private key or password.
+   * In Visual Studio 2022, enter the password or key passphrase on the classic options page.
+   * In Visual Studio 2026, select **Edit SSH passwords** next to **SSH user name**. The extension saves both fields in its existing Visual Studio options store and excludes them from the unified settings JSON.
 4. VS > Extensions > Linux Debugger > **Build, Deploy, Debug**
 
 ![Tools Options](docs/ScreenShot-ToolsOptions.png)

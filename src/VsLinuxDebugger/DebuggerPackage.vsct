@@ -62,6 +62,12 @@
     <!--This section defines the elements the user can interact with, like a menu command or a button
         or combo box in a toolbar. -->
     <Buttons>
+      <Button guid="GuidLinuxDebugerMenu" id="CmdEditPasswords" type="Button">
+        <CommandFlag>CommandWellOnly</CommandFlag>
+        <Strings>
+          <ButtonText>Edit Linux Debugger SSH passwords</ButtonText>
+        </Strings>
+      </Button>
       <!--
         To define a menu group you have to specify its ID, the parent menu and its display priority.
         The command is visible and enabled by default. If you need to change the visibility, status, etc, you can use
@@ -183,6 +189,7 @@
       <IDSymbol name="CmdDebugOnly" value="0x1003" />
       <IDSymbol name="CmdOpenLogs" value="0x1004" />
       <IDSymbol name="CmdOpenSettings" value="0x1005" />
+      <IDSymbol name="CmdEditPasswords" value="0x1007" />
       <IDSymbol name="CmdBuildDeployLaunch" value="0x1006" />      
     </GuidSymbol>
 

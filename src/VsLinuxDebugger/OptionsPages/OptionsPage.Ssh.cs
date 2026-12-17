@@ -15,9 +15,8 @@ namespace Xeno.VsLinuxDebug.OptionsPages
     [Description("Host IP Address. On VMs using 'NAT', set IP to '127.0.0.1' and forward Port 22. PCs and VMs 'Bridged', have their own IP.")]
     public string HostIp { get; set; } = "127.0.0.1";
 
-    ////[Category(Credientials)]
-    ////[DisplayName("Host Port Number (22)")]
-    ////[Description("Remote Host Port Number (SSH Default is 22)")]
+    [Category(Credentials)]
+    [DisplayName("SSH port")]
     public int HostPort { get; set; } = 22;
 
     [Category(Credentials)]
@@ -31,6 +30,7 @@ namespace Xeno.VsLinuxDebug.OptionsPages
     public string UserName { get; set; } = "pi";
 
     [Category(Credentials)]
+    [PasswordPropertyText(true)]
     [DisplayName("User Password")]
     [Description("SSH Password on remote machine.")]
     public string UserPass { get; set; } = "raspberry";
@@ -43,11 +43,14 @@ namespace Xeno.VsLinuxDebug.OptionsPages
     [Category(Credentials)]
     [DisplayName("SSH Private Key File (optional)")]
     [Description("Private key file.")]
-    public string UserPrivateKeyPath { get; set; } = Path.Combine(
+    public string UserPrivateKeyPath { get; set; } = DefaultPrivateKeyPath;
+
+    internal static readonly string DefaultPrivateKeyPath = Path.Combine(
       Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
       ".ssh\\id_rsa");
 
     [Category(Credentials)]
+    [PasswordPropertyText(true)]
     [DisplayName("SSH Private Key Password (optional)")]
     [Description("Private key password (only if it was set).")]
     public string UserPrivateKeyPassword { get; set; } = "";
