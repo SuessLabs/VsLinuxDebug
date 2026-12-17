@@ -24,6 +24,7 @@ namespace VsLinuxDebugger
 
       public const int CmdShowLog = 0x1004;
       public const int CmdShowSettings = 0x1005;
+      public const int CmdEditPasswords = 0x1007;
 
       public const int LinuxRemoteMainMenu = 0x1000;
       public const int RemoteMainMenuGroupLevel1 = 0x1100;
@@ -63,7 +64,8 @@ namespace VsLinuxDebugger
       AddMenuItem(cmd, CommandIds.CmdDebugOnly, SetMenuTextAndVisibility, OnDebugOnlyAsync);
 
       AddMenuItem(cmd, CommandIds.CmdShowLog, SetMenuTextAndVisibility, OnShowLog);
-      AddMenuItem(cmd, CommandIds.CmdShowSettings, SetMenuTextAndVisibility, OnShowSettingsAsync);
+      AddMenuItem(cmd, CommandIds.CmdShowSettings, SetMenuTextAndVisibility, OnShowSettings);
+      AddMenuItem(cmd, CommandIds.CmdEditPasswords, null, OnEditPasswords);
     }
 
     private async Task<bool> ExecuteBuildAsync(BuildOptions buildOptions)
@@ -120,15 +122,16 @@ namespace VsLinuxDebugger
       MessageBox("Not implemented");
     }
 
-    private async void OnShowSettingsAsync(object sender, EventArgs e)
+    private void OnShowSettings(object sender, EventArgs e)
     {
-      // Not implemented yet
-      if (sender is OleMenuCommand cmd)
-        cmd.Enabled = false;
+      ThreadHelper.ThrowIfNotOnUIThread();
+      _package.ShowOptionPage(typeof(OptionsPage));
+    }
 
-      await Task.Yield();
-
-      Instance._package.ShowOptionPage(typeof(OptionsPage));
+    private void OnEditPasswords(object sender, EventArgs e)
+    {
+      ThreadHelper.ThrowIfNotOnUIThread();
+      PasswordDialog.Edit(((DebuggerPackage)_package).VsixOptions);
     }
 
     private void SetMenuTextAndVisibility(object sender, EventArgs e)
@@ -180,7 +183,9 @@ namespace VsLinuxDebugger
         //// UsePublish = Settings.UsePublish,
 
         UserPrivateKeyEnabled = VsixPackage.VsixOptions.UserPrivateKeyEnabled,
-        UserPrivateKeyPath = VsixPackage.VsixOptions.UserPrivateKeyPath,
+        UserPrivateKeyPath = string.IsNullOrWhiteSpace(VsixPackage.VsixOptions.UserPrivateKeyPath)
+          ? OptionsPage.DefaultPrivateKeyPath
+          : VsixPackage.VsixOptions.UserPrivateKeyPath,
         UserPrivateKeyPassword = VsixPackage.VsixOptions.UserPrivateKeyPassword,
         UserName = VsixPackage.VsixOptions.UserName,
         UserPass = VsixPackage.VsixOptions.UserPass,

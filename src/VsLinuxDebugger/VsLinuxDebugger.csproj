@@ -48,6 +48,12 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Commands.Impl.cs" />
+    <Compile Include="OptionsPages\UnifiedSettingsAttribute.cs" />
+    <Compile Include="OptionsPages\PasswordDialog.cs" />
+    <Content Include="LinuxDebugger.registration.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <IncludeInVSIX>true</IncludeInVSIX>
+    </Content>
     <Compile Include="Core\BuildOptions.cs" />
     <Compile Include="Core\Constants.cs" />
     <Compile Include="Core\LinuxPath.cs" />
