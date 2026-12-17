@@ -2,12 +2,12 @@
                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                         xmlns:prism="http://prismlibrary.com/"
                         xmlns:local="using:GuiNet6"
-                        x:Class="GuiNet6.App">
+                        x:Class="GuiNet6.App" RequestedThemeVariant="Light">
   <prism:PrismApplication.DataTemplates>
   </prism:PrismApplication.DataTemplates>
 
   <prism:PrismApplication.Styles>
-    <FluentTheme Mode="Light" />
+    <FluentTheme />
     <!--<StyleInclude Source="avares://GuiNet6/Styles/Icons.axaml" />-->
   </prism:PrismApplication.Styles>
 </prism:PrismApplication>

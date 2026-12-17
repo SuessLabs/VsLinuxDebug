@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Linq.Expressions;
 using Prism.Mvvm;
-using Prism.Regions;
+using Prism.Navigation.Regions;
 
 namespace GuiNet6.ViewModels;
 
