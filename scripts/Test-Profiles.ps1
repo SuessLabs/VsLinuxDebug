@@ -155,12 +155,104 @@ try {
   Assert-ProfileTest ($resolve.Invoke($reopened, @($set)).Id -eq $globalId) 'confirmed replacement resolves the target'
   $stream.Dispose()
 
+  $repoType = $a.GetType('VsLinuxDebugger.Profiles.RepositoryProfiles')
+  $discover = $repoType.GetMethod('Discover', $static)
+  $repoProperty = $solution.GetProperty('Repository', $instance)
+  $repoSolution = [Activator]::CreateInstance($solution)
+  $null = New-Item -ItemType Directory -Path "$root\src\app" -Force
+  [IO.File]::WriteAllText("$root\.git", 'gitdir: synthetic')
+  $files = @("$root\src\app\app.csproj", "$root\src\app.sln")
+  $emptyRepo = $discover.Invoke($null, $files)
+  $repoProperty.SetValue($repoSolution, $emptyRepo)
+  Assert-ProfileTest ($resolve.Invoke($repoSolution, @($set)).Id -eq $globalId) 'no config preserves the global selection'
+  $example = [IO.File]::ReadAllText("$PSScriptRoot\..\docs\linuxdbg.config.example")
+  [IO.File]::WriteAllText("$root\linuxdbg.config", $example)
+  $repoProperty.SetValue($repoSolution, $discover.Invoke($null, @($null, $files[1])))
+  Assert-ProfileTest ($resolve.Invoke($repoSolution, @($set)).Name -eq 'Development') 'documented config loads without a startup project'
+  $json = @'
+{
+  "schemaVersion": 1,
+  "defaultProfile": "Development",
+  "profiles": [
+    {
+      "name": "Development",
+      "hostIp": "dev.example.test",
+      "hostPort": 2022,
+      "userName": "developer",
+      "credentialProfile": "other",
+      "remoteDeployBasePath": "./app"
+    }
+  ]
+}
+'@
+  [IO.File]::WriteAllText("$root\linuxdbg.config", $json)
+  $repo = $discover.Invoke($null, $files)
+  $repoProperty.SetValue($repoSolution, $repo)
+  $repoProperty.SetValue($reopened, $repo)
+  Assert-ProfileTest ($resolve.Invoke($reopened, @($set)).Id -eq $globalId) 'saved local choice wins over repository default'
+  $target = $resolve.Invoke($repoSolution, @($set))
+  Assert-ProfileTest ($target.Name -eq 'Development' -and $target.HostPort -eq 2022 -and !$target.UserPass) 'Git root discovery and repository default'
+  $credentials = $repoType.GetMethod('CredentialsFor', $instance).Invoke($repo, @($target.Id, $set))
+  $bound = $repoType.GetMethod('Bind', $static).Invoke($null, @($target, $credentials))
+  Assert-ProfileTest ($bound.UserPass -eq $p.UserPass -and $bound.UserPrivateKeyPath -eq $p.UserPrivateKeyPath -and $bound.HostIp -eq 'dev.example.test' -and $bound.UserName -eq 'developer' -and !$target.UserPass -and $credentials.HostIp -eq 'example.test') 'credential binding leaves both sources untouched'
+  $approve = $solution.GetMethod('Approve', $instance)
+  $deny = [Func[string,bool]]{ param($message) return $false }
+  $allow = [Func[string,bool]]{ param($message) return $message.Contains('developer@dev.example.test') -and !$message.Contains('synthetic-test-password') }
+  Assert-ProfileTest (!$approve.Invoke($repoSolution, @($target, $credentials, $deny))) 'rejecting a repository target'
+  Assert-ProfileTest ($approve.Invoke($repoSolution, @($target, $credentials, $allow)) -and $approve.Invoke($repoSolution, @($target, $credentials, $deny))) 'approval scoped to unchanged destination'
+  $repoWindow = $manager.GetConstructors($instance)[0].Invoke(@($reload, $repoSolution, $false))
+  Assert-ProfileTest (!$repoWindow.FindName('Editor').IsEnabled -and $repoWindow.FindName('Host').Text -eq 'dev.example.test') 'read-only repository preview'
+  Assert-ProfileTest (!$repoWindow.FindName('Password').Password -and !$repoWindow.FindName('KeyPath').Text) 'repo preview excludes local secrets and key paths'
+  $repoDraft = $manager.GetField('_draft', $instance).GetValue($repoWindow)
+  $repoWindow.Close()
+  $commit.Invoke($repoSolution, @($reload, $repoDraft))
+  $set = $store.GetProperty('Current', $instance).GetValue($reload)
+  Assert-ProfileTest ($set.Profiles.Count -eq 1 -and $set.ActiveProfileId -eq $globalId -and $resolve.Invoke($repoSolution, @($set)).Id -eq $target.Id) 'repo selection stays outside shared profile storage'
+
+  [IO.File]::WriteAllText("$root\linuxdbg.config", $json.Replace('dev.example.test', 'changed.example.test'))
+  $repoProperty.SetValue($repoSolution, $discover.Invoke($null, $files))
+  $changedTarget = $resolve.Invoke($repoSolution, @($set))
+  Assert-ProfileTest ($changedTarget.Id -eq $target.Id -and !$approve.Invoke($repoSolution, @($changedTarget, $credentials, $deny))) 'changed configuration requires fresh approval'
+  [IO.File]::WriteAllText("$root\src\linuxdbg.config", $json.Replace('2022', '2223'))
+  $repoProperty.SetValue($second, $discover.Invoke($null, $files))
+  Assert-ProfileTest ($resolve.Invoke($second, @($set)).HostPort -eq 2223) 'solution configuration overrides Git root'
+  $configPath = "$root\src\app\linuxdbg.config"
+  [IO.File]::WriteAllText($configPath, $json.Replace('2022', '2224').Replace('other', 'missing'))
+  $projectRepo = $discover.Invoke($null, $files)
+  $repoProperty.SetValue($second, $projectRepo)
+  $projectTarget = $resolve.Invoke($second, @($set))
+  Assert-ProfileTest ($projectTarget.HostPort -eq 2224) 'startup project overrides solution configuration'
+  $rejected = $false
+  try { $repoType.GetMethod('CredentialsFor', $instance).Invoke($projectRepo, @($projectTarget.Id, $set)) }
+  catch { $rejected = $_.Exception.ToString().Contains('Create a local profile') }
+  Assert-ProfileTest $rejected 'missing credential reference stops resolution'
+  foreach ($invalid in @($json.Replace('"Development",', '"Undefined",').Replace('"name": "Undefined"', '"name": "Development"'),
+    $json.Replace('2022', '65536'), $json.Replace('./app', '../outside'), $json.Replace('dev.example.test','host;invalid'),
+    $json.Replace('"schemaVersion": 1', '"schemaVersion": 2'), '{')) {
+    [IO.File]::WriteAllText($configPath, $invalid)
+    $rejected = $false
+    try { $discover.Invoke($null, $files) }
+    catch { $rejected = $_.Exception.ToString().Contains('linuxdbg.config') }
+    if (!$rejected) { throw "Invalid repository settings accepted: $invalid" }
+  }
+  Assert-ProfileTest $rejected 'invalid configuration blocks fallback to another file'
+  foreach ($bad in 'userPass','userPrivateKeyPassword','userPrivateKeyPath','useSSHExeEnabled','id','hostIp') {
+    [IO.File]::WriteAllText($configPath, $json.Replace('"name":', ('"' + $bad + '": "ignored", "name":')))
+    $rejected = $false
+    try { $discover.Invoke($null, $files) }
+    catch { $rejected = $_.Exception.ToString().Contains('linuxdbg.config') }
+    Assert-ProfileTest $rejected "rejected unsupported or duplicate field $bad"
+  }
+  $repoProperty.SetValue($repoSolution, $projectRepo)
+  Assert-ProfileTest ($null -eq $resolve.Invoke($repoSolution, @($set))) 'missing saved repository ID blocks fallback'
+
   $dialog = $a.GetType('VsLinuxDebugger.Profiles.ArchiveDialog').GetConstructors($instance)[0].Invoke((,$profiles))
   Assert-ProfileTest ($dialog.FindName('IncludeKeys').IsChecked -and $dialog.FindName('IncludePasswords').IsChecked) 'export dialog defaults'
   $dialog.Close()
 }
 finally {
-  foreach ($name in 'test.key','restored.key','profiles.dat','profiles.dat.lock') {
+  foreach ($name in 'test.key','restored.key','profiles.dat','profiles.dat.lock','.git','linuxdbg.config',
+    'src\linuxdbg.config','src\app\linuxdbg.config','src\app','src') {
     $path = Join-Path $root $name
     if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path }
   }

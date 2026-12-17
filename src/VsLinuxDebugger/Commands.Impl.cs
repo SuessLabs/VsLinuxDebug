@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.Shell;
 using VsLinuxDebugger.Core;
+using VsLinuxDebugger.Profiles;
 using Xeno.VsLinuxDebug.OptionsPages;
 
 namespace VsLinuxDebugger
@@ -56,7 +57,7 @@ namespace VsLinuxDebugger
       UserOptions options;
       try
       {
-        Store.Refresh();
+        RefreshProfiles();
         var solution = CurrentSolution;
         var active = solution == null ? Store.Current.Active : solution.Resolve(Store.Current);
         if (active == null)
@@ -64,12 +65,23 @@ namespace VsLinuxDebugger
           if (!ShowManager(solution, true) || solution != CurrentSolution)
             return false;
 
+          RefreshProfiles();
           active = solution.Resolve(Store.Current);
           if (active == null)
             return false;
         }
 
+        var repositoryTarget = solution?.Repository.CredentialName(active.Id) != null;
+        if (repositoryTarget)
+        {
+          var credentials = solution.Repository.CredentialsFor(active.Id, Store.Current);
+          if (!solution.Approve(active, credentials, ConfirmTarget) || solution != CurrentSolution)
+            return false;
+          active = RepositoryProfiles.Bind(active, credentials);
+        }
+
         options = active.ForDeployment(((DebuggerPackage)_package).VsixOptions);
+        options.IsRepositoryTarget = repositoryTarget;
         if (solution != null)
           solution.Id = active.Id;
         Logger.Output($"Active profile: {active.Name} ({active.HostIp}:{active.HostPort})");

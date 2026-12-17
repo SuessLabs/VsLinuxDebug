@@ -111,7 +111,15 @@ namespace VsLinuxDebugger.Core
           }
           else if (buildOptions.HasFlag(BuildOptions.Debug))
           {
-            BuildDebugAttacher();
+            try
+            {
+              BuildDebugAttacher();
+            }
+            finally
+            {
+              if (_options.IsRepositoryTarget && !string.IsNullOrEmpty(_launchJsonPath))
+                File.Delete(_launchJsonPath);
+            }
           }
         }
 
@@ -187,7 +195,7 @@ namespace VsLinuxDebugger.Core
       _launchJsonPath = _launchBuilder.GenerateLaunchJson(vsdbgLogging: true);
       if (string.IsNullOrEmpty(_launchJsonPath))
       {
-        Logger.Output("Could not generate 'launch.json'. Potential folder creation permissions in project's output directory.");
+        throw new IOException("Could not generate the debug launch file.");
       }
 
       Logger.Output("Debugger launching...");
@@ -195,8 +203,8 @@ namespace VsLinuxDebugger.Core
       Logger.Output($"- DebugAdapterHost.Launch /LaunchJson:\"{_launchJsonPath}\"");
 
       DTE2 dte2 = (DTE2)Package.GetGlobalService(typeof(SDTE));
-      //Enable Logging for the Debugger output
-      dte2.ExecuteCommand(DebugAdapterHostLogging, $"{DebugAdapterHostLoggingOnOutputWindow}");
+      if (!_options.IsRepositoryTarget)
+        dte2.ExecuteCommand(DebugAdapterHostLogging, $"{DebugAdapterHostLoggingOnOutputWindow}");
 
       dte2.ExecuteCommand(DebugAdapterHost, $"{DebugAdapterLaunchJson}\"{_launchJsonPath}\"");
 

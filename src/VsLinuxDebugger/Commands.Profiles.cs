@@ -2,6 +2,8 @@ using System;
 using System.ComponentModel.Design;
 using System.Windows;
 using Microsoft.VisualStudio.Shell;
+using Microsoft.VisualStudio.Shell.Interop;
+using VsLinuxDebugger.Extensions;
 using VsLinuxDebugger.Profiles;
 
 namespace VsLinuxDebugger
@@ -15,6 +17,24 @@ namespace VsLinuxDebugger
 
     private SolutionProfile CurrentSolution => ((DebuggerPackage)_package).CurrentSolution;
 
+    private void RefreshProfiles()
+    {
+      ThreadHelper.ThrowIfNotOnUIThread();
+      Store.Refresh();
+      var selection = CurrentSolution;
+      if (selection == null)
+        return;
+
+      selection.Repository = RepositoryProfiles.Empty;
+      var dte = (EnvDTE.DTE)Package.GetGlobalService(typeof(SDTE));
+      var solution = dte.Solution;
+      selection.Repository = RepositoryProfiles.Discover(solution.GetStartupProject()?.FullName, solution.FullName);
+    }
+
+    private static bool ConfirmTarget(string message) =>
+      System.Windows.MessageBox.Show(Application.Current.MainWindow, message, "Linux Debugger — Repository profile",
+        MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
+
     private bool ShowManager(SolutionProfile solution, bool deploying)
     {
       ThreadHelper.ThrowIfNotOnUIThread();
@@ -27,7 +47,7 @@ namespace VsLinuxDebugger
       ThreadHelper.ThrowIfNotOnUIThread();
       try
       {
-        Store.Refresh();
+        RefreshProfiles();
         ShowManager(CurrentSolution, false);
       }
       catch (Exception ex)
@@ -50,11 +70,20 @@ namespace VsLinuxDebugger
 
       private int Index => MatchedCommandId == 0 ? 0 : MatchedCommandId - FirstId;
 
+      private RemoteProfile Item
+      {
+        get
+        {
+          var local = _owner.Store.Current.Profiles;
+          return Index < local.Count ? local[Index] : _owner.CurrentSolution.Repository.Targets[Index - local.Count];
+        }
+      }
+
       public override bool DynamicItemMatch(int cmdId)
       {
         MatchedCommandId = 0;
         if (cmdId < FirstId || _owner._store == null ||
-            cmdId - FirstId >= _owner._store.Current.Profiles.Count)
+            cmdId - FirstId >= _owner._store.Current.Profiles.Count + (_owner.CurrentSolution?.Repository.Targets.Count ?? 0))
           return false;
 
         MatchedCommandId = cmdId;
@@ -72,7 +101,11 @@ namespace VsLinuxDebugger
           var solution = command._owner.CurrentSolution;
           if (solution != null)
           {
-            solution.Id = store.Current.Profiles[command.Index].Id;
+            var target = command.Item;
+            if (solution.Repository.CredentialName(target.Id) != null &&
+                !solution.Approve(target, solution.Repository.CredentialsFor(target.Id, store.Current), ConfirmTarget))
+              return;
+            solution.Id = target.Id;
             return;
           }
 
@@ -97,12 +130,14 @@ namespace VsLinuxDebugger
         {
           var store = _owner.Store;
           if (Index == 0)
-            store.Refresh();
+            _owner.RefreshProfiles();
 
           var set = store.Current;
-          var profile = set.Profiles[Index];
-          Text = profile.Name.Replace("&", "&&");
-          Checked = (_owner.CurrentSolution?.Id ?? set.ActiveProfileId) == profile.Id;
+          var solution = _owner.CurrentSolution;
+          var profile = Item;
+          var prefix = solution?.Repository.CredentialName(profile.Id) == null ? "" : "[Repo] ";
+          Text = prefix + profile.Name.Replace("&", "&&");
+          Checked = (solution?.SelectedId(set) ?? set.ActiveProfileId) == profile.Id;
           Enabled = Visible = true;
         }
         catch (Exception)

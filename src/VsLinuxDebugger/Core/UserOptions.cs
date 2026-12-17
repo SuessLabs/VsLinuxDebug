@@ -2,6 +2,8 @@ namespace VsLinuxDebugger.Core
 {
   public class UserOptions
   {
+    internal bool IsRepositoryTarget { get; set; }
+
     public bool DeleteLaunchJsonAfterBuild { get; set; }
 
     public string HostIp { get; set; }

@@ -33,6 +33,13 @@ namespace VsLinuxDebugger.Profiles
 
     internal void Validate()
     {
+      ValidateProfiles();
+      if (Profiles.All(p => p.Id != ActiveProfileId))
+        throw new InvalidDataException("Set an active profile before saving.");
+    }
+
+    internal void ValidateProfiles()
+    {
       var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
       foreach (var profile in Profiles)
       {
@@ -40,9 +47,6 @@ namespace VsLinuxDebugger.Profiles
         if (!names.Add(profile.Name))
           throw new InvalidDataException($"Profile names must be unique. Rename “{profile.Name}”.");
       }
-
-      if (Profiles.All(p => p.Id != ActiveProfileId))
-        throw new InvalidDataException("Set an active profile before saving.");
     }
   }
 

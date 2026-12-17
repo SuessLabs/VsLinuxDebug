@@ -2,9 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Security.AccessControl;
 using System.Security.Cryptography;
-using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
 using Org.BouncyCastle.Crypto;
@@ -76,27 +74,7 @@ namespace VsLinuxDebugger.Profiles
     }
 
     // Never restore a key to a path supplied by an archive.
-    internal static void RestoreKey(string path, byte[] key)
-    {
-      var security = new FileSecurity();
-      security.SetAccessRuleProtection(true, false);
-      security.AddAccessRule(
-        new FileSystemAccessRule(WindowsIdentity.GetCurrent().User,
-        FileSystemRights.FullControl,
-        AccessControlType.Allow));
-
-      Directory.CreateDirectory(Path.GetDirectoryName(path));
-      using var file = new FileStream(
-        path,
-        FileMode.CreateNew,
-        FileSystemRights.Write,
-        FileShare.None,
-        bufferSize: 4096,
-        FileOptions.None,
-        security);
-
-      file.Write(key, 0, key.Length);
-    }
+    internal static void RestoreKey(string path, byte[] key) => PrivateFile.WriteNew(path, key);
 
     internal ProfileArchive Open(string password)
     {

@@ -8,6 +8,28 @@ namespace VsLinuxDebugger.Profiles
   internal sealed class SolutionProfile
   {
     internal Guid? Id { get; set; }
+    internal RepositoryProfiles Repository { get; set; } = RepositoryProfiles.Empty;
+    private string _approval;
+
+    internal Guid SelectedId(ProfileSet set) => Id ?? Repository.DefaultId ?? set.ActiveProfileId;
+
+    internal bool Approve(RemoteProfile target, RemoteProfile credentials, Func<string, bool> confirm)
+    {
+      var token = $"{target.Id}|{Repository.Revision}|{credentials.Id}|{credentials.UserPrivateKeyEnabled}|{credentials.UseSSHExeEnabled}";
+      if (_approval == token)
+        return true;
+
+      var message = $"Use local credentials from “{credentials.Name}” for this repository target?\n\n" +
+        $"SSH destination: {target.UserName}@{target.HostIp} (port {target.HostPort})\n" +
+        $"Upload folder: {target.RemoteDeployBasePath}\n" +
+        $".NET executable: {target.RemoteDotNetPath}\nDebugger folder: {target.RemoteVsDbgRootPath}\n\n" +
+        $"Profile: {target.Name}\n{Repository.Source}\n\n" +
+        "Only approve destinations you trust. Deployment replaces files in the project's remote folder.";
+      if (!confirm(message))
+        return false;
+      _approval = token;
+      return true;
+    }
 
     internal void Load(Stream stream)
     {
@@ -28,10 +50,8 @@ namespace VsLinuxDebugger.Profiles
 
     internal RemoteProfile Resolve(ProfileSet set)
     {
-      if (!Id.HasValue)
-        return set.Active;
-
-      return set.Profiles.SingleOrDefault(p => p.Id == Id.Value && p.Id != Guid.Empty);
+      var id = SelectedId(set);
+      return set.Profiles.Concat(Repository.Targets).SingleOrDefault(p => p.Id == id && id != Guid.Empty);
     }
 
     internal void Commit(ProfileStore store, ProfileSet draft)
@@ -42,6 +62,8 @@ namespace VsLinuxDebugger.Profiles
       var global = store.Current.ActiveProfileId;
       if (shared.Profiles.Any(p => p.Id == global))
         shared.ActiveProfileId = global;
+      else if (Repository.CredentialName(draft.ActiveProfileId) != null)
+        shared.ActiveProfileId = shared.Profiles.First().Id;
 
       store.Commit(shared);
       Id = draft.ActiveProfileId;

@@ -66,6 +66,7 @@
                 x:Name="RemoveButton"
                 Padding="4" />
         <Button Content="Duplicate"
+                x:Name="DuplicateButton"
                 Click="Duplicate"
                 Padding="4" />
       </UniformGrid>
@@ -89,6 +90,8 @@
         <TextBlock x:Name="ActiveLabel" TextTrimming="CharacterEllipsis" />
       </DockPanel>
 
+      <TextBlock x:Name="RepositoryNotice" DockPanel.Dock="Top"
+                 Visibility="Collapsed" TextWrapping="Wrap" Margin="0,8,0,8" />
       <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="0,0,10,0" x:Name="Editor">
           <!--  Connection Settings  -->

@@ -15,6 +15,8 @@ namespace VsLinuxDebugger.Profiles
     private readonly Dictionary<string, byte[]> _pendingKeys = new Dictionary<string, byte[]>();
     private readonly ProfileStore _store;
     private readonly SolutionProfile _solution;
+    private RepositoryProfiles Repository => _solution?.Repository ?? RepositoryProfiles.Empty;
+    private IEnumerable<RemoteProfile> AllProfiles => _draft.Profiles.Concat(Repository.Targets);
 
     private bool _isBusy;
     private RemoteProfile _editing;
@@ -30,7 +32,7 @@ namespace VsLinuxDebugger.Profiles
       if (solution != null)
       {
         Title += " — Current solution";
-        _draft.ActiveProfileId = solution.Id ?? _draft.ActiveProfileId;
+        _draft.ActiveProfileId = solution.SelectedId(_draft);
 
         if (solution.Resolve(_draft) == null)
         {
@@ -40,7 +42,7 @@ namespace VsLinuxDebugger.Profiles
         }
       }
 
-      ShowProfiles(_draft.Profiles.FirstOrDefault(p => p.Id == _draft.ActiveProfileId) ?? _draft.Profiles.First());
+      ShowProfiles(AllProfiles.FirstOrDefault(p => p.Id == _draft.ActiveProfileId) ?? _draft.Profiles.First());
       Closing += (s, e) => e.Cancel = _isBusy;
     }
 
@@ -194,7 +196,7 @@ namespace VsLinuxDebugger.Profiles
     private void ReadFields()
     {
       var p = _editing;
-      if (p == null)
+      if (p == null || Repository.CredentialName(p.Id) != null)
         return;
 
       p.HostIp = Host.Text.Trim();
@@ -218,13 +220,16 @@ namespace VsLinuxDebugger.Profiles
       foreach (ListBoxItem item in Sidebar.Items)
       {
         var p = (RemoteProfile)item.Tag;
-        item.Content = (p.Id == _draft.ActiveProfileId ? "✓  " : "     ") + p.Name;
+        var source = Repository.CredentialName(p.Id) == null ? "" : "[Repo] ";
+        item.Content = (p.Id == _draft.ActiveProfileId ? "✓  " : "     ") + source + p.Name;
       }
 
       ActivateButton.IsEnabled = _editing.Id != _draft.ActiveProfileId;
-      RemoveButton.IsEnabled = _draft.Profiles.Count > 1;
-      var active = _draft.Profiles.FirstOrDefault(p => p.Id == _draft.ActiveProfileId);
-      ActiveLabel.Text = active == null ? "No active profile" : "Active   " + active.Name;
+      RemoveButton.IsEnabled = Editor.IsEnabled && _draft.Profiles.Count > 1;
+      DuplicateButton.IsEnabled = Editor.IsEnabled;
+      var active = AllProfiles.FirstOrDefault(p => p.Id == _draft.ActiveProfileId);
+      var prefix = Repository.CredentialName(_draft.ActiveProfileId) == null ? "" : "[Repo] ";
+      ActiveLabel.Text = active == null ? "No active profile" : "Active   " + prefix + active.Name;
     }
 
     /// <summary>Remove profile.</summary>
@@ -251,7 +256,7 @@ namespace VsLinuxDebugger.Profiles
       if (active)
         _draft.ActiveProfileId = next.Id;
 
-      ShowProfiles(_draft.Profiles.FirstOrDefault(p => p.Id == _draft.ActiveProfileId) ?? next);
+      ShowProfiles(AllProfiles.FirstOrDefault(p => p.Id == _draft.ActiveProfileId) ?? next);
     }
 
     /// <summary>Rename profile.</summary>
@@ -259,7 +264,7 @@ namespace VsLinuxDebugger.Profiles
     /// <param name="e">Routed event data.</param>
     private void Rename(object sender, TextChangedEventArgs e)
     {
-      if (_editing == null)
+      if (_editing == null || Repository.CredentialName(_editing.Id) != null)
         return;
 
       _editing.Name = ProfileName.Text.Trim();
@@ -275,7 +280,10 @@ namespace VsLinuxDebugger.Profiles
       try
       {
         ReadFields();
-        _draft.Validate();
+        if (Repository.CredentialName(_draft.ActiveProfileId) == null)
+          _draft.Validate();
+        else
+          _draft.ValidateProfiles();
 
         foreach (var key in _pendingKeys.Where(k => _draft.Profiles.Any(p => p.UserPrivateKeyPath == k.Key)))
         {
@@ -311,6 +319,23 @@ namespace VsLinuxDebugger.Profiles
 
       var p = (RemoteProfile)item.Tag;
       _editing = p;
+      var reference = Repository.CredentialName(p.Id);
+      Editor.IsEnabled = reference == null;
+      RepositoryNotice.Visibility = reference == null ? Visibility.Collapsed : Visibility.Visible;
+      if (reference != null)
+      {
+        RepositoryNotice.Text = $"Read-only target from {Repository.Source}\nLocal credentials: {reference}";
+        var credential = _draft.Profiles.FirstOrDefault(local =>
+          string.Equals(local.Name, reference, StringComparison.OrdinalIgnoreCase));
+        if (credential == null)
+          RepositoryNotice.Text += " (missing). Add a local profile with this name.";
+        else
+        {
+          p = p.Copy();
+          p.UserPrivateKeyEnabled = credential.UserPrivateKeyEnabled;
+          p.UseSSHExeEnabled = credential.UseSSHExeEnabled;
+        }
+      }
 
       ProfileName.Text = p.Name;
       Host.Text = p.HostIp;
@@ -336,6 +361,22 @@ namespace VsLinuxDebugger.Profiles
     /// <param name="e">Routed event data.</param>
     private void SetActive(object sender, RoutedEventArgs e)
     {
+      if (Repository.CredentialName(_editing.Id) != null)
+      {
+        try
+        {
+          var credentials = Repository.CredentialsFor(_editing.Id, _draft);
+          if (!_solution.Approve(_editing, credentials, message => MessageBox.Show(this, message,
+            Title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes))
+            return;
+        }
+        catch (Exception ex)
+        {
+          Error(ex);
+          return;
+        }
+      }
+
       _draft.ActiveProfileId = _editing.Id;
       SelectionNotice.Visibility = Visibility.Collapsed;
       RefreshLabels();
@@ -346,10 +387,10 @@ namespace VsLinuxDebugger.Profiles
       _editing = null;
       Sidebar.Items.Clear();
 
-      foreach (var p in _draft.Profiles)
+      foreach (var p in AllProfiles)
         Sidebar.Items.Add(new ListBoxItem { Tag = p });
 
-      Sidebar.SelectedIndex = _draft.Profiles.IndexOf(selected);
+      Sidebar.SelectedIndex = AllProfiles.ToList().IndexOf(selected);
     }
   }
 }

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "defaultProfile": "Development",
+  "profiles": [
+    {
+      "name": "Development",
+      "hostIp": "192.168.1.120",
+      "hostPort": 22,
+      "userName": "pi",
+      "credentialProfile": "Raspberry Pi",
+      "remoteDeployBasePath": "./MyApplication"
+    },
+    {
+      "name": "Test VM",
+      "hostIp": "test-vm.example.com",
+      "hostPort": 2222,
+      "userName": "developer",
+      "credentialProfile": "VM login",
+      "remoteDeployBasePath": "./MyApplication",
+      "remoteDotNetPath": "dotnet",
+      "remoteVsDbgRootPath": "~/.vs-debugger"
+    }
+  ]
+}
