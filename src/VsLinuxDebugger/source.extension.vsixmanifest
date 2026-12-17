@@ -8,7 +8,7 @@
                   Language="en-US"
                   Publisher="Suess Labs" />
         <DisplayName>VS Linux Debugger</DisplayName>
-        <Description xml:space="preserve">Remotely deploy and debug your .NET apps via SSH on your Linux device using Visual Studio 2022 or 2026. Works with popular Linux distributions such as Ubuntu, Raspberry Pi, and more!</Description>
+        <Description xml:space="preserve">Remotely deploy and debug your .NET apps via SSH on your Linux device using Visual Studio 2022 or 2026. Works with popular Linux distributions such as Ubuntu, Raspberry Pi, Windows, and more!</Description>
         <MoreInfo>https://github.com/SuessLabs/VsLinuxDebug</MoreInfo>
         <License>LICENSE.txt</License>
         <GettingStartedGuide>..\..\readme.md</GettingStartedGuide>
