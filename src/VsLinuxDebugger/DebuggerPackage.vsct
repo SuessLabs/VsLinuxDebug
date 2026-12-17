@@ -42,6 +42,12 @@
           <CommandName>Linux &amp;Debugger</CommandName>
         </Strings>
       </Menu>
+      <Menu guid="GuidLinuxDebugerMenu" id="ActiveProfileMenu" priority="0x0100" type="Menu">
+        <Parent guid="GuidLinuxDebugerMenu" id="ProfileGroup" />
+        <Strings>
+          <ButtonText>Active Profile</ButtonText>
+        </Strings>
+      </Menu>
     </Menus>
 
     <!-- In this section you can define new menu groups. A menu group is a container for
@@ -50,6 +56,12 @@
          must be a menu. -->
     <!--<Parent guid="guidSHLMainMenu" id="IDM_VS_MENU_TOOLS" />-->
     <Groups>
+      <Group guid="GuidLinuxDebugerMenu" id="ProfileGroup" priority="0x0500">
+        <Parent guid="GuidLinuxDebugerMenu" id="LinuxRemoteMainMenu" />
+      </Group>
+      <Group guid="GuidLinuxDebugerMenu" id="ProfileList" priority="0x0100">
+        <Parent guid="GuidLinuxDebugerMenu" id="ActiveProfileMenu" />
+      </Group>
       <Group guid="GuidLinuxDebugerMenu" id="RemoteMainMenuGroupLevel1" priority="0x0600">
         <Parent guid="GuidLinuxDebugerMenu" id="LinuxRemoteMainMenu" />
       </Group>
@@ -62,10 +74,20 @@
     <!--This section defines the elements the user can interact with, like a menu command or a button
         or combo box in a toolbar. -->
     <Buttons>
-      <Button guid="GuidLinuxDebugerMenu" id="CmdEditPasswords" type="Button">
-        <CommandFlag>CommandWellOnly</CommandFlag>
+      <Button guid="GuidLinuxDebugerMenu" id="CmdSelectProfile" priority="0x0100" type="Button">
+        <Parent guid="GuidLinuxDebugerMenu" id="ProfileList" />
+        <CommandFlag>DynamicItemStart</CommandFlag>
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>TextChanges</CommandFlag>
         <Strings>
-          <ButtonText>Edit Linux Debugger SSH passwords</ButtonText>
+          <ButtonText>Default</ButtonText>
+        </Strings>
+      </Button>
+
+      <Button guid="GuidLinuxDebugerMenu" id="CmdManageProfiles" priority="0x0200" type="Button">
+        <Parent guid="GuidLinuxDebugerMenu" id="ProfileList" />
+        <Strings>
+          <ButtonText>Manage Profiles...</ButtonText>
         </Strings>
       </Button>
       <!--
@@ -95,7 +117,7 @@
         <CommandFlag>TextChanges</CommandFlag>
         <!--<CommandFlag>DefaultDisabled</CommandFlag>-->
         <Strings>
-          <ButtonText>Build, Deploy and Debug (experimental)</ButtonText>
+          <ButtonText>Build, Deploy and Debug</ButtonText>
         </Strings>
       </Button>
 
@@ -107,7 +129,7 @@
         <CommandFlag>DefaultDisabled</CommandFlag>
         <!--<CommandFlag>DefaultDisabled</CommandFlag>-->
         <Strings>
-          <ButtonText>Build, Deploy and Launch (experimental)</ButtonText>
+          <ButtonText>Build, Deploy and Launch</ButtonText>
         </Strings>
       </Button>
 
@@ -128,18 +150,15 @@
       TODO: Publish & Publish and Debug
       -->
 
-      <!--
       <Button guid="GuidLinuxDebugerMenu" id="CmdOpenLogs" priority="0x0500" type="Button">
         <Parent guid="GuidLinuxDebugerMenu" id="RemoteMainMenuGroupLevel2" />
         <Icon guid="ShowLog_16x" id="imgShowLog" />
         <CommandFlag>DynamicVisibility</CommandFlag>
         <CommandFlag>TextChanges</CommandFlag>
-        <CommandFlag>DefaultDisabled</CommandFlag>
         <Strings>
           <ButtonText>Show Log</ButtonText>
         </Strings>
       </Button>
-      -->
 
       <Button guid="GuidLinuxDebugerMenu" id="CmdOpenSettings" priority="0x0501" type="Button">
         <Parent guid="GuidLinuxDebugerMenu" id="RemoteMainMenuGroupLevel2" />
@@ -189,8 +208,12 @@
       <IDSymbol name="CmdDebugOnly" value="0x1003" />
       <IDSymbol name="CmdOpenLogs" value="0x1004" />
       <IDSymbol name="CmdOpenSettings" value="0x1005" />
-      <IDSymbol name="CmdEditPasswords" value="0x1007" />
-      <IDSymbol name="CmdBuildDeployLaunch" value="0x1006" />      
+      <IDSymbol name="ProfileGroup" value="0x1300" />
+      <IDSymbol name="ActiveProfileMenu" value="0x1301" />
+      <IDSymbol name="ProfileList" value="0x1302" />
+      <IDSymbol name="CmdSelectProfile" value="0x2000" />
+      <IDSymbol name="CmdManageProfiles" value="0x1007" />
+      <IDSymbol name="CmdBuildDeployLaunch" value="0x1006" />
     </GuidSymbol>
 
     <GuidSymbol name="DeployAndDebug_16x" value="{B3A9DD89-C898-4AFE-AC48-3A4C84122475}">

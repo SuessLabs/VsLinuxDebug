@@ -1,0 +1,65 @@
+﻿<Window x:Class="VsLinuxDebugger.Profiles.ArchiveDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="460"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        Title="Export Profiles"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+  <StackPanel Margin="22">
+    <StackPanel x:Name="ExportOptions">
+      <TextBlock Text="Select profiles"
+                 FontSize="16"
+                 FontWeight="SemiBold" />
+      <ScrollViewer MaxHeight="190"
+                    VerticalScrollBarVisibility="Auto"
+                    Margin="0,10">
+        <StackPanel x:Name="Choices" />
+      </ScrollViewer>
+      <Separator />
+      <CheckBox x:Name="IncludePaths"
+                Content="Include private key paths"
+                IsChecked="True"
+                Margin="0,10,0,0" />
+      <CheckBox x:Name="IncludePasswords"
+                Content="Include passwords and key passphrases"
+                IsChecked="True"
+                Margin="0,8,0,0"
+                Click="UpdateMode" />
+      <CheckBox x:Name="IncludeKeys"
+                Content="Include private key contents for key-based profiles"
+                IsChecked="True"
+                Margin="0,8"
+                Click="UpdateMode" />
+      <TextBlock x:Name="Notice"
+                 TextWrapping="Wrap"
+                 Margin="0,5,0,12" />
+    </StackPanel>
+    <StackPanel x:Name="Protection">
+      <TextBlock Text="Export passphrase" />
+      <PasswordBox x:Name="Pass"
+                   Padding="5"
+                   Margin="0,4,0,8" />
+      <StackPanel x:Name="Confirmation">
+        <TextBlock Text="Confirm passphrase" />
+        <PasswordBox x:Name="Repeat"
+                     Padding="5"
+                     Margin="0,4,0,8" />
+      </StackPanel>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal"
+                HorizontalAlignment="Right"
+                Margin="0,10,0,0">
+      <Button Content="Export"
+              x:Name="Accept"
+              Click="Confirm"
+              IsDefault="True"
+              Padding="18,5" />
+      <Button Content="Cancel"
+              IsCancel="True"
+              Margin="8,0,0,0"
+              Padding="18,5" />
+    </StackPanel>
+  </StackPanel>
+</Window>

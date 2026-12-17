@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Microsoft.VisualStudio.Shell;
@@ -24,6 +24,8 @@ namespace VsLinuxDebugger
   /// </remarks>
   [PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true)]
   [Guid(DebuggerPackage.PackageGuidString)]
+  [ProvideAutoLoad(Microsoft.VisualStudio.Shell.Interop.UIContextGuids80.NoSolution, PackageAutoLoadFlags.BackgroundLoad)]
+  [ProvideAutoLoad(Microsoft.VisualStudio.Shell.Interop.UIContextGuids80.SolutionExists, PackageAutoLoadFlags.BackgroundLoad)]
   [ProvideMenuResource("Menus.ctmenu", 1)]
   [ProvideOptionPage(typeof(OptionsPage), "Linux Debugger", "General", 0, 0, true)]
   [UnifiedSettings]
@@ -47,6 +49,7 @@ namespace VsLinuxDebugger
       // Do any initialization that requires the UI thread after switching to the UI thread.
       await this.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
       await Commands.InitializeAsync(this);
+      VsixOptions.OpenProfiles = Commands.Instance.ManageProfiles;
 
       Logger.Init(this, OutputWindowType.Custom, VsixOptions.SwitchLinuxDbgOutput);
       Logger.Output("InitializeAsync");

@@ -1,0 +1,167 @@
+﻿<Window x:Class="VsLinuxDebugger.Profiles.ProfileManager"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Linux Debugger — Profiles"
+        Width="790"
+        Height="675"
+        MinWidth="660"
+        MinHeight="440"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        UseLayoutRounding="True">
+  <Window.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Padding" Value="12,5" />
+      <Setter Property="Margin" Value="3" />
+      <Setter Property="MinWidth" Value="64" />
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="Margin" Value="0,3" />
+      <Setter Property="Padding" Value="5,4" />
+    </Style>
+    <Style TargetType="PasswordBox">
+      <Setter Property="Margin" Value="0,3" />
+      <Setter Property="Padding" Value="5,4" />
+    </Style>
+    <Style TargetType="TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="Heading" TargetType="TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="Margin" Value="0,8" />
+    </Style>
+  </Window.Resources>
+
+  <DockPanel Margin="17,10,17,14">
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <Button Content="Import…" Click="ImportAsync" />
+      <Button Content="Export…" Click="ExportAsync" />
+
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Content="OK"
+                Click="Save"
+                IsDefault="True" />
+        <Button Content="Cancel" IsCancel="True" />
+      </StackPanel>
+    </DockPanel>
+    <DockPanel Width="246"
+               Margin="0,0,22,0"
+               DockPanel.Dock="Left">
+      <TextBlock DockPanel.Dock="Top"
+                 Text="Profiles"
+                 Style="{StaticResource Heading}" />
+      <UniformGrid Rows="1"
+                   DockPanel.Dock="Bottom"
+                   Margin="0,6,0,0">
+        <Button Content="Add" Click="Add" />
+        <Button Content="Remove"
+                Click="Remove"
+                x:Name="RemoveButton"
+                Padding="4" />
+        <Button Content="Duplicate"
+                Click="Duplicate"
+                Padding="4" />
+      </UniformGrid>
+      <ListBox x:Name="Sidebar"
+               SelectionChanged="SelectProfile"
+               Padding="4"
+               ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.ItemContainerStyle>
+          <Style TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="6,8" />
+          </Style>
+        </ListBox.ItemContainerStyle>
+      </ListBox>
+    </DockPanel>
+    <DockPanel>
+      <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+        <Button Content="Set as Active Profile"
+                x:Name="ActivateButton"
+                Click="SetActive"
+                DockPanel.Dock="Right" />
+        <TextBlock x:Name="ActiveLabel" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,10,0" x:Name="Editor">
+          <!--  Connection Settings  -->
+          <TextBlock Text="Connection" Style="{StaticResource Heading}" />
+          <DockPanel>
+            <TextBlock Width="136" Text="Profile name" />
+            <TextBox x:Name="ProfileName" TextChanged="Rename" />
+          </DockPanel>
+
+          <DockPanel>
+            <TextBlock Width="136" Text="Host IP or name" />
+            <DockPanel DockPanel.Dock="Right" Width="116">
+              <TextBlock Text="Port" Margin="12,0,8,0" />
+              <TextBox x:Name="Port" MaxLength="5" />
+            </DockPanel>
+            <TextBox x:Name="Host" />
+          </DockPanel>
+
+          <DockPanel>
+            <TextBlock Width="136" Text="User name" />
+            <TextBox x:Name="User" />
+          </DockPanel>
+          <DockPanel>
+            <TextBlock Width="136" Text="Group (optional)" />
+            <TextBox x:Name="Group" />
+          </DockPanel>
+
+          <DockPanel>
+            <TextBlock Width="136" Text="Password" />
+            <PasswordBox x:Name="Password" />
+          </DockPanel>
+
+          <CheckBox x:Name="UseKey"
+                    Content="Use SSH private key"
+                    Margin="136,8,0,4" />
+          <DockPanel IsEnabled="{Binding IsChecked, ElementName=UseKey}">
+            <TextBlock Width="136" Text="Private key file" />
+            <Button Content="Browse…"
+                    DockPanel.Dock="Right"
+                    Click="Browse" />
+            <TextBox x:Name="KeyPath" />
+          </DockPanel>
+
+          <DockPanel IsEnabled="{Binding IsChecked, ElementName=UseKey}">
+            <TextBlock Width="136" Text="Key passphrase" />
+            <PasswordBox x:Name="Passphrase" />
+          </DockPanel>
+
+          <CheckBox x:Name="UseSsh"
+                    Content="Use ssh.exe instead of Plink for debugging"
+                    Margin="136,8,0,10" />
+          <Separator />
+
+          <!--  Remote debugger settings  -->
+          <TextBlock Text="Remote debugger" Style="{StaticResource Heading}" />
+          <DockPanel>
+            <TextBlock Width="136" Text="Upload folder" />
+            <TextBox x:Name="Upload" />
+          </DockPanel>
+
+          <DockPanel>
+            <TextBlock Width="136" Text=".NET executable" />
+            <TextBox x:Name="DotNet" />
+          </DockPanel>
+
+          <DockPanel>
+            <TextBlock Width="136" Text="Debugger folder" />
+            <TextBox x:Name="DebuggerFolder" />
+          </DockPanel>
+
+          <CheckBox x:Name="Gui"
+                    Content="Display application on remote machine"
+                    Margin="136,8,0,4" />
+          <DockPanel>
+            <TextBlock Width="136" Text="X11 display" />
+            <TextBox x:Name="Display" />
+          </DockPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+  </DockPanel>
+</Window>

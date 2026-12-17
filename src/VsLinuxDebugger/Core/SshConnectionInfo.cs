@@ -1,4 +1,4 @@
-﻿namespace VsLinuxDebugger.Core
+namespace VsLinuxDebugger.Core
 {
   public struct SshConnectionInfo
   {

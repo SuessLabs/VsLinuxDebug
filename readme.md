@@ -45,14 +45,22 @@ sudo apt install curl
 
 **Windows**:
 
-1. Open **Tools > Options > Linux Debugger > General** or **Extensions > Linux Debugger > Settings**.
-2. Enter the SSH host, port and user name.
-3. Configure your SSH private key or password.
-   * In Visual Studio 2022, enter the password or key passphrase on the classic options page.
-   * In Visual Studio 2026, select **Edit SSH passwords** next to **SSH user name**. The extension saves both fields in its existing Visual Studio options store and excludes them from the unified settings JSON.
-4. VS > Extensions > Linux Debugger > **Build, Deploy, Debug**
+1. Open **Extensions > Linux Debugger > Active Profile > Manage Profiles...** or **Tools > Options > Linux Debugger > General > Manage Profiles...**.
+2. Edit **Default** or choose **Add**. Give each profile a unique name and enter the SSH host, port, user and authentication details.
+3. Choose **Set Active Profile** and **OK**. The check mark under **Active Profile** identifies the deployment target. You can switch it directly from that menu.
+4. Choose **Extensions > Linux Debugger > Build, Deploy and Debug**.
 
-![Tools Options](docs/ScreenShot-ToolsOptions.png)
+### Profiles
+
+On first use, the extension copies the existing SSH and remote debugger settings into **Default**. Visual Studio 2022 and 2026 share the Windows user’s protected profile file at %LOCALAPPDATA%\SuessLabs\VsLinuxDebugger\profiles.dat. The first instance to initialize the file supplies the original settings. Local Plink and build preferences remain under **General**.
+
+**Duplicate** copies a profile, including its credentials. Selecting a row only changes the editor. **Cancel** discards edits. Removing an active profile asks you to confirm its replacement. At least one profile must remain.
+
+**Export** lets you choose profiles, key paths, passwords (including key passphrases), and the contents of enabled SSH keys. All are checked by default. Use a separate passphrase of at least 12 characters to encrypt the JSON archive. To produce readable JSON, clear both the passwords and key contents options. Review key paths and hosts before sharing.
+
+**Import** adds copies with unique names and leaves the active target unchanged. Review the destinations before activating them. On **OK**, embedded keys are written to new, user-only files under %LOCALAPPDATA%\SuessLabs\VsLinuxDebugger\Keys. Removing a profile leaves the key file in place. For archives without embedded keys, check the local key paths before deploying.
+
+Plink debugging can place the SSH password in the local build folder’s generated launch.json. Enable **Delete launch.json after build** in General if you use Plink.
 
 ### Manually Attaching (for GUI apps)
 
@@ -124,7 +132,7 @@ _Want your name added? Reach out to us_
 
 * [ ] **Debugging:** Launching of GUI apps for remote debugging
 * [ ] **Debugging:** PLink using PPK instead of manual password
-* [ ] **Options Window:** Multiple remote profile management
+* [x] **Options Window:** Multiple remote profile management
 * [ ] **Options Window:** SSH PPK generator assistant tool
 
 ## Developers Wanted
