@@ -20,25 +20,16 @@ jobs:
           $identity = $manifest.PackageManifest.Metadata.Identity
           $base = [version]$identity.Version
           $revision = [Math]::Max(0, $base.Revision) + [int]$env:GITHUB_RUN_NUMBER
-          if ($revision -gt 65535) { throw "VSIX revision $revision exceeds 65535" }
+          if ($revision -gt 65534) { throw "Assembly revision $revision exceeds 65534" }
           $identity.Version = "$($base.ToString(3)).$revision"
           $manifest.Save($path)
           "VSIX_VERSION=$($identity.Version)" >> $env:GITHUB_ENV
           Write-Host "Building VSIX $($identity.Version)"
       - name: Build extension and tests
         run: msbuild tests/VsLinuxDebugger.Tests/VsLinuxDebugger.Tests.csproj /restore /p:Configuration=Release /p:DeployExtension=false
-      - name: Verify packaged VSIX version
+      - name: Verify VSIX, assembly and file versions
         shell: pwsh
-        run: |
-          $package = [IO.Compression.ZipFile]::OpenRead((Resolve-Path output/Release/VsLinuxDebugger.vsix).Path)
-          try {
-            $manifest = [xml]::new()
-            $manifest.Load($package.GetEntry('extension.vsixmanifest').Open())
-            $actual = $manifest.PackageManifest.Metadata.Identity.Version
-            if ($actual -ne $env:VSIX_VERSION) { throw "Expected VSIX $env:VSIX_VERSION, found $actual" }
-          } finally {
-            $package.Dispose()
-          }
+        run: ./scripts/Test-PackageVersion.ps1 -ExpectedVersion $env:VSIX_VERSION
       - name: Run xUnit v3 tests
         run: dotnet vstest tests/VsLinuxDebugger.Tests/bin/Release/net472/VsLinuxDebugger.Tests.exe -- RunConfiguration.TreatNoTestsAsError=true
       - name: Run profile and WPF checks
