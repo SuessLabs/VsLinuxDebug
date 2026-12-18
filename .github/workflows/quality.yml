@@ -16,8 +16,10 @@ jobs:
     steps:
       - uses: actions/stale@v5
         with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
           days-before-issue-stale: 11
           days-before-issue-close: 5
+          exempt-issue-labels: pinned, security, enhancement
           stale-issue-label: "stale"
 #         stale-issue-message: "This issue is stale because it has been open for 12 days with no activity."
 #         close-issue-message: "This issue was closed because it has been inactive for 5 days since being marked as stale."
@@ -25,7 +27,18 @@ jobs:
             This issue has been automatically marked as stale because it has not had
             recent activity. It will be closed if no further activity occurs. Thank you
             for your contributions.
-          days-before-pr-stale: -1
-          days-before-pr-close: -1
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-          exempt-issue-labels: pinned, security, enhancement
+          days-before-pr-stale: 11
+          days-before-pr-close: 5
+          stale-pr-label: "stale"
+          exempt-draft-pr: true
+          exempt-pr-labels: "pinned,security"
+          remove-stale-when-updated: true
+          stale-pr-message: >
+            This pull request has been automatically marked as stale because
+            it has had no activity for 11 days. It will be closed in 5 days
+            if no further activity occurs. Thank you for your contributions.
+
+          close-pr-message: >
+            This pull request has been automatically closed after 16 days
+            of inactivity. Please feel free to reopen it if you would
+            like to continue working on it.
