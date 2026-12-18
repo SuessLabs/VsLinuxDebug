@@ -39,7 +39,7 @@ jobs:
           } finally {
             $package.Dispose()
           }
-      - name: Run unit tests
-        run: dotnet vstest tests/VsLinuxDebugger.Tests/bin/Release/net472/VsLinuxDebugger.Tests.dll -- RunConfiguration.TreatNoTestsAsError=true
+      - name: Run xUnit v3 tests
+        run: dotnet vstest tests/VsLinuxDebugger.Tests/bin/Release/net472/VsLinuxDebugger.Tests.exe -- RunConfiguration.TreatNoTestsAsError=true
       - name: Run profile and WPF checks
         run: powershell.exe -NoProfile -Sta -File scripts/Test-Profiles.ps1

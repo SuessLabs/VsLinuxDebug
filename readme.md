@@ -145,11 +145,9 @@ GitHub Actions builds the extension and runs both suites when a pull request is 
 
 ```powershell
 msbuild tests/VsLinuxDebugger.Tests/VsLinuxDebugger.Tests.csproj /restore /p:Configuration=Release /p:DeployExtension=false
-dotnet vstest tests/VsLinuxDebugger.Tests/bin/Release/net472/VsLinuxDebugger.Tests.dll -- RunConfiguration.TreatNoTestsAsError=true
+dotnet vstest tests/VsLinuxDebugger.Tests/bin/Release/net472/VsLinuxDebugger.Tests.exe -- RunConfiguration.TreatNoTestsAsError=true
 powershell.exe -NoProfile -Sta -File scripts/Test-Profiles.ps1
 ```
-
-The xUnit tests inspect the generated debugger configuration in memory. The PowerShell suite uses temporary profiles and synthetic credentials to exercise storage, repository configuration, and WPF dialogs. Neither suite starts Visual Studio or connects to a remote host. Testing menu commands and breakpoints still requires a live debugging session.
 
 ## References
 
