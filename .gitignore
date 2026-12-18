@@ -76,6 +76,6 @@ TestResult.xml
 ## USER DEFINED
 /[Dd]ocs/*.csv
 /[Dd]ocs/backup
-/[Tt]ests
+/[Tt]estResults/
 /[Tt]ools
 /src/VsLinuxDebugger/plink.exe

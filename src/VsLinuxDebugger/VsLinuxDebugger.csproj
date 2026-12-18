@@ -51,8 +51,20 @@
     <Compile Include="Commands.Profiles.cs" />
     <Compile Include="GlobalSuppressions.cs" />
     <Compile Include="OptionsPages\UnifiedSettingsAttribute.cs" />
-    <Compile Include="Profiles\*.cs" />
-    <Page Include="Profiles\*.xaml" />
+    <Compile Include="Profiles\ArchiveDialog.xaml.cs">
+      <DependentUpon>ArchiveDialog.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Profiles\PrivateFile.cs" />
+    <Compile Include="Profiles\ProfileArchive.cs" />
+    <Compile Include="Profiles\ProfileManager.xaml.cs">
+      <DependentUpon>ProfileManager.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Profiles\ProfileStore.cs" />
+    <Compile Include="Profiles\RemoteProfile.cs" />
+    <Compile Include="Profiles\RepositoryProfiles.cs" />
+    <Compile Include="Profiles\SolutionProfile.cs" />
+    <Page Include="Profiles\ArchiveDialog.xaml" />
+    <Page Include="Profiles\ProfileManager.xaml" />
     <Content Include="LinuxDebugger.registration.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <IncludeInVSIX>true</IncludeInVSIX>

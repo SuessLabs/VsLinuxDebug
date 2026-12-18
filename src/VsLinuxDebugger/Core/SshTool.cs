@@ -385,7 +385,7 @@ namespace VsLinuxDebugger.Core
           for (int i = 0; i < files.Length; i++)
           {
             // Don't include "launch.json"
-            if (files[i].EndsWith("launch.json"))
+            if (files[i].EndsWith(Constants.LaunchJson))
               continue;
 
             yield return files[i];

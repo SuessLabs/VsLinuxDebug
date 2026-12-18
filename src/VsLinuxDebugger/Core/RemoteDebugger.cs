@@ -199,7 +199,7 @@ namespace VsLinuxDebugger.Core
       }
 
       Logger.Output("Debugger launching...");
-      Logger.Output($"- launch.json path: '{_launchJsonPath}'");
+      Logger.Output($"- {Constants.LaunchJson} path: '{_launchJsonPath}'");
       Logger.Output($"- DebugAdapterHost.Launch /LaunchJson:\"{_launchJsonPath}\"");
 
       DTE2 dte2 = (DTE2)Package.GetGlobalService(typeof(SDTE));
