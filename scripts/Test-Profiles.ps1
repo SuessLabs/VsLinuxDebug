@@ -34,13 +34,36 @@ $open = $archive.GetMethod('Open', $instance)
 $store = $a.GetType('VsLinuxDebugger.Profiles.ProfileStore')
 $root = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
 $null = New-Item -ItemType Directory -Path $root
+
 function Assert-ProfileTest($success, $description) {
-  if (!$success) { throw $description }
+  if (!$success) {
+    throw $description }
   Write-Output "Passed $description"
 }
+
 try {
-  # Supply synthetic legacy values without opening the user's actual VS settings.
   $type = $a.GetType('Xeno.VsLinuxDebug.OptionsPages.OptionsPage', $true)
+  # The Settings command passes the type GUID to Visual Studio on both versions.
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+  $vsix = [IO.Compression.ZipFile]::OpenRead("$dir\VsLinuxDebugger.vsix")
+
+  try {
+    function Read-VsixEntry([string]$name) {
+      $reader = [IO.StreamReader]::new($vsix.GetEntry($name).Open())
+      try { $reader.ReadToEnd() } finally { $reader.Dispose() }
+    }
+
+    $pkgdef = Read-VsixEntry 'VsLinuxDebugger.pkgdef'
+    $registration = Read-VsixEntry 'LinuxDebugger.registration.json' | ConvertFrom-Json
+    $category = $registration.categories.'linuxDebugger.general'
+    Assert-ProfileTest ($pkgdef.Contains('"Page"="' + $type.GUID.ToString('B') + '"')) 'classic options page matches Settings command'
+    Assert-ProfileTest ($type.GUID -eq [guid]$category.legacyOptionPageId -and
+      $pkgdef.Contains('"UnifiedSettingsCategoryMoniker"="linuxDebugger.general"')) 'unified settings maps to the same options page'
+  }
+  finally { $vsix.Dispose() }
+
+  # Supply synthetic legacy values without opening the user's actual VS settings.
   $page = [Runtime.Serialization.FormatterServices]::GetUninitializedObject($type)
   [GC]::SuppressFinalize($page)
   $page.HostIp = 'example.test'
@@ -51,7 +74,9 @@ try {
   $page.RemoteDotNetPath = 'dotnet'
   $page.RemoteVsDbgRootPath = '~/.vs-debugger'
   $p = [VsLinuxDebugger.Profiles.RemoteProfile].GetMethod('Migrate', $static).Invoke($null, @($page))
+
   Assert-ProfileTest ($p.Name -eq 'Default' -and $p.HostIp -eq $page.HostIp -and $p.HostPort -eq 2222 -and $p.UserPass -eq $page.UserPass) 'legacy settings migration'
+
   $p.UserPass = 'synthetic-test-password'
   $p.UserPrivateKeyPassword = 'synthetic-passphrase'
   $p.UserPrivateKeyEnabled = $true
@@ -61,10 +86,14 @@ try {
   $password = 'test-archive-passphrase'
   $public = $export.Invoke($null, @($profiles, $false, $false, $false, ''))
   $text = [Text.Encoding]::UTF8.GetString($public)
+
   Assert-ProfileTest ($text.Contains('Default') -and $text -notmatch 'synthetic|test.key|privateKeys') 'redacted export'
+
   $plain = $export.Invoke($null, @($profiles, $false, $true, $true, ''))
   $text = [Text.Encoding]::UTF8.GetString($plain)
+
   Assert-ProfileTest ($text.Contains($p.UserPass) -and $text.Contains($p.UserPrivateKeyPassword) -and !$text.Contains('encryptedProfiles')) 'plain text credentials'
+
   $restored = $open.Invoke($parse.Invoke($null, (,$plain)), (,$null))
   Assert-ProfileTest ($restored.Profiles[0].UserPass -eq $p.UserPass -and [Text.Encoding]::UTF8.GetString($restored.PrivateKeys[$p.Id]) -eq [IO.File]::ReadAllText($p.UserPrivateKeyPath)) 'plain text credential round trip'
   $bytes = $export.Invoke($null, @($profiles, $false, $true, $true, $password))

@@ -1,10 +1,13 @@
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Microsoft.VisualStudio.Shell;
 using VsLinuxDebugger;
 
 namespace Xeno.VsLinuxDebug.OptionsPages
 {
+  // ShowOptionPage uses this GUID to find legacyOptionPageId in LinuxDebugger.registration.json.
+  [Guid("59676dfe-8ce4-34cb-a9b3-aa8c9db54180")]
   public partial class OptionsPage : DialogPage
   {
     private const string Local = "Local Settings";
