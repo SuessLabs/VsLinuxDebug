@@ -212,8 +212,8 @@ namespace VsLinuxDebugger.Core
       catch (Exception)
       {
         _scp = (_info.PrivateKeyEnabled && File.Exists(_info.PrivateKeyPath))
-          ? new ScpClient(connInfo)
-          : new ScpClient(_info.Host, _info.Port, _info.UserName, _info.UserPass);
+          ? new ScpClient(connInfo, RemotePathTransformation.ShellQuote)
+          : new ScpClient(_info.Host, _info.Port, _info.UserName, _info.UserPass, RemotePathTransformation.ShellQuote);
 
         _scp.Connect();
       }
