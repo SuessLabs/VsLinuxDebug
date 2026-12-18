@@ -1,6 +1,8 @@
 using System;
 using System.IO;
+using System.Text;
 using System.Text.Json;
+using VsLinuxDebugger.Profiles;
 using EnvDTE;
 using EnvDTE80;
 using Microsoft.VisualStudio.Shell;
@@ -106,7 +108,15 @@ namespace VsLinuxDebugger.Core
 
       try
       {
-        File.WriteAllText(outputPath, json);
+        // Plink arguments can contain passwords. Keep repository targets outside the checkout.
+        if (_opts.IsRepositoryTarget)
+        {
+          outputPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "SuessLabs", "VsLinuxDebugger", "Launch", Guid.NewGuid().ToString("N") + ".json");
+          PrivateFile.WriteNew(outputPath, Encoding.UTF8.GetBytes(json));
+        }
+        else
+          File.WriteAllText(outputPath, json);
       }
       catch (Exception ex)
       {

@@ -36,9 +36,9 @@ namespace VsLinuxDebugger.Extensions
       ThreadHelper.ThrowIfNotOnUIThread();
       Project ret = null;
 
-      if (solution?.SolutionBuild?.StartupProjects != null)
+      if (solution?.SolutionBuild?.StartupProjects is object[] projects && projects.Length > 0)
       {
-        string uniqueName = (string)((object[])solution.SolutionBuild.StartupProjects)[0];
+        string uniqueName = (string)projects[0];
 
         // Can't use the solution.Item(uniqueName) here since that doesn't work
         // for projects under solution folders.
