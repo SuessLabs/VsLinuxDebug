@@ -1,6 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Avalonia;
-using Avalonia.ReactiveUI;
 
 namespace GuiNet6;
 
@@ -17,7 +16,6 @@ internal class Program
     })
     .With(new Win32PlatformOptions())
     .UseSkia()
-    .UseReactiveUI()
     .LogToTrace();
 
   // Initialization code. Don't use any Avalonia, third-party APIs or any

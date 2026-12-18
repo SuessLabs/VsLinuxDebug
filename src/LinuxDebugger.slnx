@@ -12,7 +12,7 @@
     <File Path=".editorconfig" />
   </Folder>
   <Project Path="../tests/VsLinuxDebugger.Tests/VsLinuxDebugger.Tests.csproj" />
-  <Project Path="VsLinuxDebugger/VsLinuxDebugger.csproj">
+  <Project Path="VsLinuxDebugger/VsLinuxDebugger.csproj" Id="c204143e-fde0-4f29-976b-a0c8ac798bad">
     <Platform Solution="*|x86" Project="x86" />
   </Project>
 </Solution>
