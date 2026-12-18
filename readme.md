@@ -137,6 +137,20 @@ Contributors and Q/A are welcomed!
 
 To contribute, please pick off an item from the project or issue page. We'd love to hear your enhancement ideas as well.
 
+### Running tests
+
+Each new pull request workflow run adds its GitHub run number to the fourth component of the checked-in VSIX version. For example, run 1 builds `3.0.0.51` from `3.0.0.50`. Rerunning the same run keeps its version. The workflow verifies the packaged manifest and leaves the repository version unchanged.
+
+GitHub Actions builds the extension and runs both suites when a pull request is opened, reopened, or updated with new commits. To run them locally, use Developer PowerShell for Visual Studio with the Visual Studio extension development workload and a .NET SDK installed. From the repository root, run
+
+```powershell
+msbuild tests/VsLinuxDebugger.Tests/VsLinuxDebugger.Tests.csproj /restore /p:Configuration=Release /p:DeployExtension=false
+dotnet vstest tests/VsLinuxDebugger.Tests/bin/Release/net472/VsLinuxDebugger.Tests.dll -- RunConfiguration.TreatNoTestsAsError=true
+powershell.exe -NoProfile -Sta -File scripts/Test-Profiles.ps1
+```
+
+The xUnit tests inspect the generated debugger configuration in memory. The PowerShell suite uses temporary profiles and synthetic credentials to exercise storage, repository configuration, and WPF dialogs. Neither suite starts Visual Studio or connects to a remote host. Testing menu commands and breakpoints still requires a live debugging session.
+
 ## References
 
 * [PuTTY PLink](http://www.chiark.greenend.org.uk/~sgtatham/putty/download.html)

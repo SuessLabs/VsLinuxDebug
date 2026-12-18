@@ -13,11 +13,11 @@ $msBuildPath = "$VCToolsInstallDir\MSBuild\Current\Bin\msbuild.exe"
 Write-Host "msBuildPath: $msBuildPath"
 
 Write-Host "Cleaning..."
-& $msBuildPath -t:Clean src/LinuxDebugger.sln
+& $msBuildPath -t:Clean src/LinuxDebugger.slnx
 
 Write-Host "Building..."
 & $msBuildPath /restore `
-               src/LinuxDebugger.sln `
+               src/LinuxDebugger.slnx `
                /p:Configuration=Release
 
 # TODO:

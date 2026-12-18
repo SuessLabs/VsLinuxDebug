@@ -13,13 +13,10 @@ namespace VsLinuxDebugger.Profiles
   {
     private readonly ProfileSet _draft;
     private readonly Dictionary<string, byte[]> _pendingKeys = new Dictionary<string, byte[]>();
-    private readonly ProfileStore _store;
     private readonly SolutionProfile _solution;
-    private RepositoryProfiles Repository => _solution?.Repository ?? RepositoryProfiles.Empty;
-    private IEnumerable<RemoteProfile> AllProfiles => _draft.Profiles.Concat(Repository.Targets);
-
-    private bool _isBusy;
+    private readonly ProfileStore _store;
     private RemoteProfile _editing;
+    private bool _isBusy;
 
     internal ProfileManager(ProfileStore store, SolutionProfile solution, bool deploying)
     {
@@ -45,6 +42,9 @@ namespace VsLinuxDebugger.Profiles
       ShowProfiles(AllProfiles.FirstOrDefault(p => p.Id == _draft.ActiveProfileId) ?? _draft.Profiles.First());
       Closing += (s, e) => e.Cancel = _isBusy;
     }
+
+    private IEnumerable<RemoteProfile> AllProfiles => _draft.Profiles.Concat(Repository.Targets);
+    private RepositoryProfiles Repository => _solution?.Repository ?? RepositoryProfiles.Empty;
 
     /// <summary>Adds a new remote profile with the default name after reading the current field values.</summary>
     /// <param name="sender">The object that raised the event.</param>
@@ -109,6 +109,7 @@ namespace VsLinuxDebugger.Profiles
 
         if (content.Length > 16 * 1024 * 1024)
           throw new InvalidDataException("The export exceeds 16 MB. Select fewer profiles.");
+
         ProfileStore.WriteAtomic(picker.FileName, content, File.Exists(picker.FileName));
       }
       catch (Exception ex) { Error(ex); }

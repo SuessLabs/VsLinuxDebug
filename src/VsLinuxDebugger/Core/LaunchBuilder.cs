@@ -13,15 +13,19 @@ namespace VsLinuxDebugger.Core
   /// <summary>LaunchBuilder class for serialization.</summary>
   public class LaunchBuilder
   {
-    public const string AdapterFileName = "launch.json";
+    public const string AdapterFileName = Constants.LaunchJson;
 
     private UserOptions _opts;
 
+    internal LaunchBuilder(UserOptions userOptions)
+    {
+      _opts = userOptions;
+    }
+
     public LaunchBuilder(DTE2 dte, Project dteProject, UserOptions userOptions)
+      : this(userOptions)
     {
       ThreadHelper.ThrowIfNotOnUIThread();
-
-      _opts = userOptions;
 
       AssemblyName = dteProject.Properties.Item("AssemblyName").Value.ToString();
       ProjectConfigName = dteProject.ConfigurationManager.ActiveConfiguration.ConfigurationName;
@@ -78,9 +82,7 @@ namespace VsLinuxDebugger.Core
     /// <summary>Full solution output path. I.E. "C:\\path\Repos\Proj.sln"</summary>
     public string SolutionFileFullPath { get; set; }
 
-    /// <summary>Generates the project's `launch.json` file.</summary>
-    /// <returns>Returns the local path to the file.</returns>
-    public string GenerateLaunchJson(bool vsdbgLogging = false)
+    internal string BuildLaunchJson(bool vsdbgLogging = false)
     {
       string adapter, adapterArgs;
 
@@ -97,22 +99,32 @@ namespace VsLinuxDebugger.Core
         AdapterArgs = adapterArgs,
       };
 
-      var json = JsonSerializer.Serialize(obj, new JsonSerializerOptions
+      return JsonSerializer.Serialize(obj, new JsonSerializerOptions
       {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         WriteIndented = true,
       });
+    }
 
-      // Create out file
-      var outputPath = Path.Combine(OutputDirFullPath, "launch.json");
+    /// <summary>Generates the project's `launch.json` file.</summary>
+    /// <returns>Returns the local path to the file.</returns>
+    public string GenerateLaunchJson(bool vsdbgLogging = false)
+    {
+      var json = BuildLaunchJson(vsdbgLogging);
+      var outputPath = Path.Combine(OutputDirFullPath, Constants.LaunchJson);
 
       try
       {
         // Plink arguments can contain passwords. Keep repository targets outside the checkout.
         if (_opts.IsRepositoryTarget)
         {
-          outputPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "SuessLabs", "VsLinuxDebugger", "Launch", Guid.NewGuid().ToString("N") + ".json");
+          outputPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            Constants.FolderSuessLabs,
+            Constants.FolderVsLinuxDebugger,
+            Constants.FolderLaunch,
+            Guid.NewGuid().ToString("N") + ".json");
+
           PrivateFile.WriteNew(outputPath, Encoding.UTF8.GetBytes(json));
         }
         else
@@ -120,7 +132,7 @@ namespace VsLinuxDebugger.Core
       }
       catch (Exception ex)
       {
-        Logger.Output($"Error writing 'launch.json' to path, '{outputPath}'!\n{ex.Message}");
+        Logger.Output($"Error writing '{Constants.LaunchJson}' to path, '{outputPath}'!\n{ex.Message}");
         outputPath = string.Empty;
       }
 

@@ -9,6 +9,12 @@ namespace VsLinuxDebugger.Core
 
     public const string DefaultVsdbgBasePath = "~/.vs-debugger";
 
+    public const string FolderLaunch = "Launch";
+
+    public const string FolderSuessLabs = "SuessLabs";
+
+    public const string FolderVsLinuxDebugger = "VsLinuxDebugger";
+
     public const string LaunchJson = "launch.json";
 
     public const string PackageTarGz = "vsldBuildContents.tar.gz";

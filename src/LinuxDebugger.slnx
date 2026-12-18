@@ -11,6 +11,7 @@
     <File Path="../readme.md" />
     <File Path=".editorconfig" />
   </Folder>
+  <Project Path="../tests/VsLinuxDebugger.Tests/VsLinuxDebugger.Tests.csproj" />
   <Project Path="VsLinuxDebugger/VsLinuxDebugger.csproj">
     <Platform Solution="*|x86" Project="x86" />
   </Project>
